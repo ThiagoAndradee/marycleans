@@ -2,6 +2,7 @@ import Link from "next/link";
 import logo from "../assets/logo.svg";
 import { EMPRESA, VERTICAIS, SERVICOS, CONCELHOS } from "../lib/negocio";
 import { INDICE_SEO } from "../lib/seo-indice";
+import { TEM_MEDICAO } from "../lib/medicao";
 
 // O rodapé anterior era o do template em inglês: Marketing, Analytics, Commerce, API Status,
 // Jobs, Press, e "© 2020 Mary Cleans, Inc.". Nada disso existia.
@@ -121,6 +122,13 @@ export default function Footer() {
                 RGPD
               </Link>
             </li>
+            {TEM_MEDICAO ? (
+              <li>
+                <a href="#cookies" className="text-xs text-tinta-500 hover:text-tinta-800">
+                  Preferências de cookies
+                </a>
+              </li>
+            ) : null}
             <li>
               <a
                 href="https://www.livroreclamacoes.pt/Inicio/"
