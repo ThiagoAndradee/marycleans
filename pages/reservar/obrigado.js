@@ -11,9 +11,9 @@ import { euro, PRECOS } from "../../lib/exp/calculo";
 function ics(p, lang) {
   const d = p.data.replace(/-/g, "");
   const h = (x) => x.replace(":", "") + "00";
-  const linhas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mary Cleans//PT", "BEGIN:VEVENT", `UID:${p.nr}@marycleans`,
+  const linhas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Clean My Hostel//PT", "BEGIN:VEVENT", `UID:${p.nr}@cleanmyhostel.com`,
     `DTSTART;TZID=Europe/Lisbon:${d}T${h(p.inicio)}`, `DTEND;TZID=Europe/Lisbon:${d}T${h(p.fim)}`,
-    `SUMMARY:${lang === "en" ? "Cleaning" : "Limpeza"} Mary Cleans · ${p.alojamento.nome || p.alojamento.morada}`,
+    `SUMMARY:${lang === "en" ? "Cleaning" : "Limpeza"} Clean My Hostel · ${p.alojamento.nome || p.alojamento.morada}`,
     `LOCATION:${p.alojamento.morada}, ${p.alojamento.bairro || p.alojamento.concelho}`, `DESCRIPTION:${p.nr}`, "END:VEVENT", "END:VCALENDAR"];
   return "data:text/calendar;charset=utf-8," + encodeURIComponent(linhas.join("\r\n"));
 }
@@ -37,7 +37,7 @@ export default function Obrigado() {
   const linkPedido = p ? `/pedido/${p.nr}?t=${encodeURIComponent(router.query.t)}${lang === "en" ? "&lang=en" : ""}` : "#";
 
   return (
-    <Casca titulo={`${T.ob_t} · Mary Cleans`} noindex>
+    <Casca titulo={`${T.ob_t} · Clean My Hostel`} noindex>
       <section className="x-wrap" style={{ paddingTop: 32 }}>
         {erro ? <p className="x-erro-msg">{T.ac_invalido}</p> : null}
         {p ? (

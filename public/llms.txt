@@ -1,86 +1,86 @@
-# Mary Cleans
+# Clean My Hostel by Mary
 
-> Empresa de limpeza em Lisboa, Portugal, com Sintra e Cascais como áreas atendidas. Serve alojamento local, mediação imobiliária e habitação. Trabalha com profissionais dedicados e treinados, a mesma equipa em todas as visitas, preço fechado por imóvel e relatório fotográfico em cada serviço. Não lava nem engoma roupa de cama. Contacto: WhatsApp +351 911 872 282.
+> Empresa de limpeza em Lisboa, Portugal, com Sintra e Cascais como áreas atendidas. Serve alojamento local (apartamentos, casas e hostels), mediação imobiliária e habitação. Antes chamava-se Mary Cleans; a fundadora é a Mary Andrade. Trabalha com profissionais dedicados e treinados, a mesma equipa em todas as visitas, preço fechado por imóvel e relatório fotográfico em cada serviço. Não lava nem engoma roupa de cama. Contacto: WhatsApp +351 911 872 282.
 
 ## Lisboa
 
-- [Limpeza de alojamento local em Lisboa](https://marycleans.vercel.app/limpeza-alojamento-local-lisboa): limpeza entre hóspedes, com troca de roupa de cama, reposição e relatório fotográfico.
-- [Empresa de limpeza em Lisboa](https://marycleans.vercel.app/empresa-de-limpeza-lisboa): o que a empresa faz e como escolher uma empresa de limpeza.
-- [Limpeza pós-obra em Lisboa](https://marycleans.vercel.app/limpeza-pos-obra-lisboa): pó fino e resíduos de obra, em duas passagens.
-- [Limpeza para venda de casa em Lisboa](https://marycleans.vercel.app/limpeza-para-venda-de-casa-lisboa): imóvel pronto para fotografias, visitas e entrega de chaves.
-- [Limpeza pré e pós-mudança em Lisboa](https://marycleans.vercel.app/limpeza-pos-mudanca-lisboa): casa vazia, com registo fotográfico para o senhorio.
-- [Contrato de limpeza para vários alojamentos](https://marycleans.vercel.app/contrato-limpeza-alojamento-local): preço por limpeza fixado por imóvel.
-- [Limpeza profunda em Lisboa](https://marycleans.vercel.app/limpeza-profunda-lisboa): interior de armários e electrodomésticos, juntas, rodapés e vidros.
-- [Limpeza regular de casa em Lisboa](https://marycleans.vercel.app/limpeza-de-manutencao-lisboa): semanal, quinzenal ou mensal, com a mesma equipa.
-- [Limpeza de fim de arrendamento](https://marycleans.vercel.app/limpeza-fim-de-arrendamento-lisboa): casa vazia limpa a fundo, com registo fotográfico para a vistoria.
+- [Limpeza de alojamento local em Lisboa](https://cleanmyhostel.com/limpeza-alojamento-local-lisboa): limpeza entre hóspedes, com troca de roupa de cama, reposição e relatório fotográfico.
+- [Empresa de limpeza em Lisboa](https://cleanmyhostel.com/empresa-de-limpeza-lisboa): o que a empresa faz e como escolher uma empresa de limpeza.
+- [Limpeza pós-obra em Lisboa](https://cleanmyhostel.com/limpeza-pos-obra-lisboa): pó fino e resíduos de obra, em duas passagens.
+- [Limpeza para venda de casa em Lisboa](https://cleanmyhostel.com/limpeza-para-venda-de-casa-lisboa): imóvel pronto para fotografias, visitas e entrega de chaves.
+- [Limpeza pré e pós-mudança em Lisboa](https://cleanmyhostel.com/limpeza-pos-mudanca-lisboa): casa vazia, com registo fotográfico para o senhorio.
+- [Contrato de limpeza para vários alojamentos](https://cleanmyhostel.com/contrato-limpeza-alojamento-local): preço por limpeza fixado por imóvel.
+- [Limpeza profunda em Lisboa](https://cleanmyhostel.com/limpeza-profunda-lisboa): interior de armários e electrodomésticos, juntas, rodapés e vidros.
+- [Limpeza regular de casa em Lisboa](https://cleanmyhostel.com/limpeza-de-manutencao-lisboa): semanal, quinzenal ou mensal, com a mesma equipa.
+- [Limpeza de fim de arrendamento](https://cleanmyhostel.com/limpeza-fim-de-arrendamento-lisboa): casa vazia limpa a fundo, com registo fotográfico para a vistoria.
 
 ## Alojamento local por bairro de Lisboa
 
-- [Alfama, Baixa e Chiado](https://marycleans.vercel.app/limpeza-alojamento-local-alfama-baixa-chiado)
-- [Bairro Alto e Cais do Sodré](https://marycleans.vercel.app/limpeza-alojamento-local-bairro-alto-cais-do-sodre)
-- [Graça e São Vicente](https://marycleans.vercel.app/limpeza-alojamento-local-graca-sao-vicente)
-- [Arroios e Anjos](https://marycleans.vercel.app/limpeza-alojamento-local-arroios-anjos)
-- [Estrela e Campo de Ourique](https://marycleans.vercel.app/limpeza-alojamento-local-estrela-campo-de-ourique)
-- [Parque das Nações](https://marycleans.vercel.app/limpeza-alojamento-local-parque-das-nacoes)
-- [Belém e Ajuda](https://marycleans.vercel.app/limpeza-alojamento-local-belem-ajuda)
-- [Santos, Lapa e Madragoa](https://marycleans.vercel.app/limpeza-alojamento-local-santos-lapa-madragoa)
-- [Príncipe Real e Avenida da Liberdade](https://marycleans.vercel.app/limpeza-alojamento-local-principe-real-avenida)
-- [Avenidas Novas e Saldanha](https://marycleans.vercel.app/limpeza-alojamento-local-avenidas-novas)
-- [Alcântara e Santo Amaro](https://marycleans.vercel.app/limpeza-alojamento-local-alcantara)
-- [Campolide e Amoreiras](https://marycleans.vercel.app/limpeza-alojamento-local-campolide-amoreiras)
-- [Alvalade e Avenida de Roma](https://marycleans.vercel.app/limpeza-alojamento-local-alvalade-roma)
-- [Penha de França](https://marycleans.vercel.app/limpeza-alojamento-local-penha-de-franca)
-- [Benfica e São Domingos de Benfica](https://marycleans.vercel.app/limpeza-alojamento-local-benfica)
-- [Marvila, Beato e Xabregas](https://marycleans.vercel.app/limpeza-alojamento-local-marvila-beato)
-- [Olivais e zona do aeroporto](https://marycleans.vercel.app/limpeza-alojamento-local-olivais-aeroporto)
-- [Lumiar e Telheiras](https://marycleans.vercel.app/limpeza-alojamento-local-lumiar-telheiras)
-- [Guincho e Malveira da Serra, Cascais](https://marycleans.vercel.app/limpeza-alojamento-local-guincho-malveira-cascais)
-- [Todas as zonas](https://marycleans.vercel.app/zonas): concelho a concelho, com as freguesias atendidas.
+- [Alfama, Baixa e Chiado](https://cleanmyhostel.com/limpeza-alojamento-local-alfama-baixa-chiado)
+- [Bairro Alto e Cais do Sodré](https://cleanmyhostel.com/limpeza-alojamento-local-bairro-alto-cais-do-sodre)
+- [Graça e São Vicente](https://cleanmyhostel.com/limpeza-alojamento-local-graca-sao-vicente)
+- [Arroios e Anjos](https://cleanmyhostel.com/limpeza-alojamento-local-arroios-anjos)
+- [Estrela e Campo de Ourique](https://cleanmyhostel.com/limpeza-alojamento-local-estrela-campo-de-ourique)
+- [Parque das Nações](https://cleanmyhostel.com/limpeza-alojamento-local-parque-das-nacoes)
+- [Belém e Ajuda](https://cleanmyhostel.com/limpeza-alojamento-local-belem-ajuda)
+- [Santos, Lapa e Madragoa](https://cleanmyhostel.com/limpeza-alojamento-local-santos-lapa-madragoa)
+- [Príncipe Real e Avenida da Liberdade](https://cleanmyhostel.com/limpeza-alojamento-local-principe-real-avenida)
+- [Avenidas Novas e Saldanha](https://cleanmyhostel.com/limpeza-alojamento-local-avenidas-novas)
+- [Alcântara e Santo Amaro](https://cleanmyhostel.com/limpeza-alojamento-local-alcantara)
+- [Campolide e Amoreiras](https://cleanmyhostel.com/limpeza-alojamento-local-campolide-amoreiras)
+- [Alvalade e Avenida de Roma](https://cleanmyhostel.com/limpeza-alojamento-local-alvalade-roma)
+- [Penha de França](https://cleanmyhostel.com/limpeza-alojamento-local-penha-de-franca)
+- [Benfica e São Domingos de Benfica](https://cleanmyhostel.com/limpeza-alojamento-local-benfica)
+- [Marvila, Beato e Xabregas](https://cleanmyhostel.com/limpeza-alojamento-local-marvila-beato)
+- [Olivais e zona do aeroporto](https://cleanmyhostel.com/limpeza-alojamento-local-olivais-aeroporto)
+- [Lumiar e Telheiras](https://cleanmyhostel.com/limpeza-alojamento-local-lumiar-telheiras)
+- [Guincho e Malveira da Serra, Cascais](https://cleanmyhostel.com/limpeza-alojamento-local-guincho-malveira-cascais)
+- [Todas as zonas](https://cleanmyhostel.com/zonas): concelho a concelho, com as freguesias atendidas.
 
 ## Guias para anfitriões de alojamento local
 
-- [Todos os guias](https://marycleans.vercel.app/guias)
-- [Regras do alojamento local em Portugal](https://marycleans.vercel.app/guias/regras-alojamento-local-portugal)
-- [Vistoria ao alojamento local](https://marycleans.vercel.app/guias/vistoria-alojamento-local)
-- [Obrigações de limpeza no alojamento local](https://marycleans.vercel.app/guias/obrigacoes-limpeza-alojamento-local)
-- [Preparar a casa para o primeiro hóspede](https://marycleans.vercel.app/guias/preparar-alojamento-local-primeiro-hospede)
-- [Roupa de cama e toalhas no alojamento local](https://marycleans.vercel.app/guias/roupa-de-cama-alojamento-local)
-- [Nota de limpeza no Airbnb e no Booking](https://marycleans.vercel.app/guias/nota-limpeza-airbnb-booking)
-- [Horário de check-out e check-in](https://marycleans.vercel.app/guias/horario-check-out-check-in-limpeza)
-- [Acesso ao imóvel: chaves, cofres e fechaduras](https://marycleans.vercel.app/guias/acesso-imovel-chaves-cofre-limpeza)
-- [Manual da casa para a limpeza](https://marycleans.vercel.app/guias/manual-do-imovel-para-a-limpeza)
-- [Lixo e reciclagem no alojamento local em Lisboa](https://marycleans.vercel.app/guias/lixo-reciclagem-alojamento-local-lisboa)
-- [Humidade e bolor no alojamento local](https://marycleans.vercel.app/guias/humidade-bolor-alojamento-local)
-- [Percevejos no alojamento local](https://marycleans.vercel.app/guias/percevejos-alojamento-local)
-- [Perguntas frequentes](https://marycleans.vercel.app/perguntas-frequentes)
+- [Todos os guias](https://cleanmyhostel.com/guias)
+- [Regras do alojamento local em Portugal](https://cleanmyhostel.com/guias/regras-alojamento-local-portugal)
+- [Vistoria ao alojamento local](https://cleanmyhostel.com/guias/vistoria-alojamento-local)
+- [Obrigações de limpeza no alojamento local](https://cleanmyhostel.com/guias/obrigacoes-limpeza-alojamento-local)
+- [Preparar a casa para o primeiro hóspede](https://cleanmyhostel.com/guias/preparar-alojamento-local-primeiro-hospede)
+- [Roupa de cama e toalhas no alojamento local](https://cleanmyhostel.com/guias/roupa-de-cama-alojamento-local)
+- [Nota de limpeza no Airbnb e no Booking](https://cleanmyhostel.com/guias/nota-limpeza-airbnb-booking)
+- [Horário de check-out e check-in](https://cleanmyhostel.com/guias/horario-check-out-check-in-limpeza)
+- [Acesso ao imóvel: chaves, cofres e fechaduras](https://cleanmyhostel.com/guias/acesso-imovel-chaves-cofre-limpeza)
+- [Manual da casa para a limpeza](https://cleanmyhostel.com/guias/manual-do-imovel-para-a-limpeza)
+- [Lixo e reciclagem no alojamento local em Lisboa](https://cleanmyhostel.com/guias/lixo-reciclagem-alojamento-local-lisboa)
+- [Humidade e bolor no alojamento local](https://cleanmyhostel.com/guias/humidade-bolor-alojamento-local)
+- [Percevejos no alojamento local](https://cleanmyhostel.com/guias/percevejos-alojamento-local)
+- [Perguntas frequentes](https://cleanmyhostel.com/perguntas-frequentes)
 
 ## Sintra, Cascais, Oeiras e Amadora
 
-- [Limpeza de alojamento local em Sintra](https://marycleans.vercel.app/limpeza-alojamento-local-sintra)
-- [Limpeza de alojamento local em Cascais](https://marycleans.vercel.app/limpeza-alojamento-local-cascais)
-- [Empresa de limpeza em Sintra](https://marycleans.vercel.app/empresa-de-limpeza-sintra)
-- [Alojamento local nas praias de Sintra](https://marycleans.vercel.app/limpeza-alojamento-local-colares-praias-sintra): Praia das Maçãs, Azenhas do Mar, Colares.
-- [Alojamento local em Oeiras e Carcavelos](https://marycleans.vercel.app/limpeza-alojamento-local-oeiras-carcavelos)
-- [Empresa de limpeza em Cascais](https://marycleans.vercel.app/empresa-de-limpeza-cascais)
-- [Empresa de limpeza em Oeiras](https://marycleans.vercel.app/empresa-de-limpeza-oeiras)
-- [Empresa de limpeza na Amadora](https://marycleans.vercel.app/empresa-de-limpeza-amadora)
+- [Limpeza de alojamento local em Sintra](https://cleanmyhostel.com/limpeza-alojamento-local-sintra)
+- [Limpeza de alojamento local em Cascais](https://cleanmyhostel.com/limpeza-alojamento-local-cascais)
+- [Empresa de limpeza em Sintra](https://cleanmyhostel.com/empresa-de-limpeza-sintra)
+- [Alojamento local nas praias de Sintra](https://cleanmyhostel.com/limpeza-alojamento-local-colares-praias-sintra): Praia das Maçãs, Azenhas do Mar, Colares.
+- [Alojamento local em Oeiras e Carcavelos](https://cleanmyhostel.com/limpeza-alojamento-local-oeiras-carcavelos)
+- [Empresa de limpeza em Cascais](https://cleanmyhostel.com/empresa-de-limpeza-cascais)
+- [Empresa de limpeza em Oeiras](https://cleanmyhostel.com/empresa-de-limpeza-oeiras)
+- [Empresa de limpeza na Amadora](https://cleanmyhostel.com/empresa-de-limpeza-amadora)
 
 ## Para quem gere imóveis
 
-- [Limpeza para gestores de alojamento local](https://marycleans.vercel.app/limpeza-para-gestores-de-alojamento-local): preço por imóvel, lista por casa, relatório fotográfico e calendário fixo.
-- [Mediação imobiliária](https://marycleans.vercel.app/servicos/imobiliarias): casa pronta para visita e entrega de chaves.
+- [Limpeza para gestores de alojamento local](https://cleanmyhostel.com/limpeza-para-gestores-de-alojamento-local): preço por imóvel, lista por casa, relatório fotográfico e calendário fixo.
+- [Mediação imobiliária](https://cleanmyhostel.com/servicos/imobiliarias): casa pronta para visita e entrega de chaves.
 
 ## Artigos para quem gere imóveis
 
-- [Relatório fotográfico da limpeza no alojamento local](https://marycleans.vercel.app/blog/relatorio-fotografico-limpeza-alojamento-local): o que deve mostrar e como ajuda numa reclamação.
-- [Objetos esquecidos e danos no alojamento local](https://marycleans.vercel.app/blog/objetos-esquecidos-e-danos-alojamento-local): o que a equipa de limpeza regista e o que pede aviso imediato.
-- [Alojamento local na época baixa](https://marycleans.vercel.app/blog/limpeza-alojamento-local-epoca-baixa): limpeza profunda, casa fechada e preparação da época alta.
-- [Mudar de empresa de limpeza no alojamento local](https://marycleans.vercel.app/blog/mudar-de-empresa-de-limpeza-alojamento-local): passagem por fases sem falhar rotações.
-- [Imóveis vazios na carteira da imobiliária](https://marycleans.vercel.app/blog/limpeza-imoveis-vazios-imobiliaria): quando limpar e como organizar vários imóveis.
+- [Relatório fotográfico da limpeza no alojamento local](https://cleanmyhostel.com/blog/relatorio-fotografico-limpeza-alojamento-local): o que deve mostrar e como ajuda numa reclamação.
+- [Objetos esquecidos e danos no alojamento local](https://cleanmyhostel.com/blog/objetos-esquecidos-e-danos-alojamento-local): o que a equipa de limpeza regista e o que pede aviso imediato.
+- [Alojamento local na época baixa](https://cleanmyhostel.com/blog/limpeza-alojamento-local-epoca-baixa): limpeza profunda, casa fechada e preparação da época alta.
+- [Mudar de empresa de limpeza no alojamento local](https://cleanmyhostel.com/blog/mudar-de-empresa-de-limpeza-alojamento-local): passagem por fases sem falhar rotações.
+- [Imóveis vazios na carteira da imobiliária](https://cleanmyhostel.com/blog/limpeza-imoveis-vazios-imobiliaria): quando limpar e como organizar vários imóveis.
 
 ## Mais
 
-- [Serviços e âmbito de cada um](https://marycleans.vercel.app/servicos)
-- [Blog](https://marycleans.vercel.app/blog)
-- [Pedir orçamento](https://marycleans.vercel.app/contacto)
+- [Serviços e âmbito de cada um](https://cleanmyhostel.com/servicos)
+- [Blog](https://cleanmyhostel.com/blog)
+- [Pedir orçamento](https://cleanmyhostel.com/contacto)
 - Email: contact@beabstracto.com

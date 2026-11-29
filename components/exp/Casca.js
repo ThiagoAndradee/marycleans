@@ -1,7 +1,7 @@
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import logo from "../../assets/logo.svg";
+import { IconeMarca } from "../Marca";
 import { t } from "../../lib/exp/textos";
 import { EMPRESA, WHATSAPP } from "../../lib/negocio";
 
@@ -28,8 +28,8 @@ export default function Casca({ titulo, descricao, children, semRodape, noindex,
       <header className="x-top">
         <div className="x-wrap">
           <Link href={admin ? "/admin" : { pathname: "/reservar", query: lang === "en" ? { lang: "en" } : {} }} className="x-logo">
-            <img src={logo.src} alt="" />
-            <span>Mary Cleans<small>{admin ? "Painel" : T.marca_sub}</small></span>
+            <IconeMarca className="x-logo-icone" />
+            <span>Clean My <span style={{ color: "var(--azul-t)" }}>Hostel</span><small className="x-logo-by">{admin ? "Painel" : "by Mary"}</small></span>
           </Link>
           <nav style={{ display: "flex", gap: 8, alignItems: "center" }}>
             {!admin && (
@@ -50,7 +50,7 @@ export default function Casca({ titulo, descricao, children, semRodape, noindex,
       {!semRodape && (
         <footer className="x-wrap" style={{ padding: "48px 16px 120px", color: "var(--fraco)", fontSize: 14 }}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "space-between" }}>
-            <span>Mary Cleans · {EMPRESA.telefone}</span>
+            <span>{EMPRESA.marca} · {EMPRESA.telefone}</span>
             <span style={{ display: "flex", gap: 16 }}>
               <Link href="/privacidade">{lang === "en" ? "Privacy" : "Privacidade"}</Link>
               <Link href="/">{lang === "en" ? "Main site" : "Site principal"}</Link>

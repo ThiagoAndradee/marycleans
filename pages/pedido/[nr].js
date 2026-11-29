@@ -33,8 +33,8 @@ export default function Pedido() {
     if (r.ok) { const j = await r.json(); setP(j.pedido); setGoogle(j.google); setOk(msgOk); }
   }
 
-  if (erro) return <Casca titulo="Mary Cleans" noindex><section className="x-wrap" style={{ paddingTop: 40 }}><p className="x-erro-msg">{T.ac_invalido}</p></section></Casca>;
-  if (!p) return <Casca titulo="Mary Cleans" noindex><section className="x-wrap" style={{ paddingTop: 40 }}><p className="x-fraco">…</p></section></Casca>;
+  if (erro) return <Casca titulo="Clean My Hostel" noindex><section className="x-wrap" style={{ paddingTop: 40 }}><p className="x-erro-msg">{T.ac_invalido}</p></section></Casca>;
+  if (!p) return <Casca titulo="Clean My Hostel" noindex><section className="x-wrap" style={{ paddingTop: 40 }}><p className="x-fraco">…</p></section></Casca>;
 
   const idx = p.estado === "cancelado" ? -1 : ESTADOS.indexOf(p.estado);
   const quando = (e) => (p.historico.find((h) => h.estado === e) || {}).em;
@@ -42,7 +42,7 @@ export default function Pedido() {
   const c = p.casa;
 
   return (
-    <Casca titulo={`${T.ac_t} ${p.nr} · Mary Cleans`} noindex>
+    <Casca titulo={`${T.ac_t} ${p.nr} · Clean My Hostel`} noindex>
       <section className="x-wrap" style={{ paddingTop: 28 }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "space-between" }}>
           <div>

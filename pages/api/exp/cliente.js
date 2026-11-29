@@ -6,7 +6,7 @@ import { enviarJSON, icalPermitido, saidasDoIcal } from "../../../lib/exp/api";
 import { agoraLisboa } from "../../../lib/exp/calculo";
 
 async function lerIcal(url) {
-  const r = await fetch(url, { headers: { "User-Agent": "MaryCleans-calendario/1" }, redirect: "error", signal: AbortSignal.timeout(8000) });
+  const r = await fetch(url, { headers: { "User-Agent": "CleanMyHostel-calendario/1" }, redirect: "error", signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error("ical");
   const texto = (await r.text()).slice(0, 2_000_000);
   if (!texto.includes("BEGIN:VCALENDAR")) throw new Error("ical");

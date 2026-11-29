@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Link from "next/link";
-import logo from "../assets/logo.svg";
+import Marca from "./Marca";
 import { EMPRESA, VERTICAIS } from "../lib/negocio";
 
 // Todos os links levam a alguma parte. A navegação antiga apontava tudo para "#".
@@ -18,11 +18,8 @@ export default function Cabecalho() {
   return (
     <header className="sticky top-0 z-30 border-b border-white/10 bg-marca-950/90 text-white backdrop-blur-md">
       <div className="secao flex h-20 items-center justify-between gap-6">
-        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label={EMPRESA.nome}>
-          <img src={logo.src} alt="" className="h-11 w-11 rounded-xl bg-white p-0.5" />
-          <span className="whitespace-nowrap text-base font-bold tracking-tight text-white">
-            Mary Cleans
-          </span>
+        <Link href="/" className="flex shrink-0 items-center" aria-label={EMPRESA.marca}>
+          <Marca tom="escuro" icone="h-11 w-11" />
         </Link>
 
         <nav className="hidden min-w-0 items-center gap-5 xl:flex" aria-label="Principal">
@@ -40,7 +37,7 @@ export default function Cabecalho() {
         <div className="hidden items-center gap-5 whitespace-nowrap xl:flex">
           <a
             href={`tel:${EMPRESA.telefoneDigitos}`}
-            className="text-sm font-semibold text-white"
+            className="hidden text-sm font-semibold text-white 2xl:inline"
           >
             {EMPRESA.telefone}
           </a>

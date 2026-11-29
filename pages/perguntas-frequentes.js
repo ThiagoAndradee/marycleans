@@ -12,8 +12,12 @@ const GRUPOS = [
     nome: "O serviço",
     perguntas: [
       {
-        p: "O que faz a Mary Cleans?",
+        p: "O que faz a Clean My Hostel?",
         r: "Limpeza para alojamento local, mediação imobiliária e habitação, em Lisboa, Sintra e Cascais. Os serviços e o que cada um inclui estão em [serviços](/servicos).",
+      },
+      {
+        p: "Só limpam hostels?",
+        r: "Não. Limpamos qualquer casa que recebe hóspedes: apartamentos no Airbnb e no Booking, casas de férias, quartos e hostels. Também fazemos casas para venda e habitação. Até novembro de 2026 a empresa chamava-se Mary Cleans; a Mary continua à frente.",
       },
       {
         p: "Quem faz a limpeza?",
@@ -117,7 +121,7 @@ export default function PerguntasFrequentes() {
   return (
     <Pagina
       titulo="Perguntas Frequentes sobre a Limpeza"
-      descricao="Respostas sobre a limpeza de alojamento local e de imóveis da Mary Cleans: o que inclui, acesso, relatório fotográfico, roupa de cama, proposta, preço e zonas."
+      descricao="Respostas sobre a limpeza de alojamento local e de imóveis da Clean My Hostel: o que inclui, acesso, relatório fotográfico, roupa de cama, proposta, preço e zonas."
       caminho="/perguntas-frequentes"
       jsonLd={jsonLd}
     >

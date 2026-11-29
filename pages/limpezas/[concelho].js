@@ -24,7 +24,7 @@ export default function Concelho({ concelho, outros, guias }) {
           <p className="prosa mt-6">
             <span className="text-entrada">
               {ehBase
-                ? `A Mary Cleans faz limpeza de alojamento local, limpeza para venda de casa, pós-obra e limpeza de habitação em ${concelho.nome}. O preço é fechado por imóvel e cada serviço termina com um relatório fotográfico.`
+                ? `A Clean My Hostel faz limpeza de alojamento local, limpeza para venda de casa, pós-obra e limpeza de habitação em ${concelho.nome}. O preço é fechado por imóvel e cada serviço termina com um relatório fotográfico.`
                 : `${concelho.nome} faz parte da nossa área de serviço. Quando há custo de deslocação, vem indicado à parte no orçamento.`}
             </span>
           </p>

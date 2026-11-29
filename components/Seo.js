@@ -13,7 +13,8 @@ const siteJsonLd = {
   "@type": "WebSite",
   "@id": `${SITE}/#site`,
   url: `${SITE}/`,
-  name: EMPRESA.nome,
+  name: EMPRESA.marca,
+  alternateName: [EMPRESA.nome, EMPRESA.nomeAntigo],
   inLanguage: "pt-PT",
   publisher: { "@id": `${SITE}/#negocio` },
 };
@@ -21,7 +22,7 @@ const siteJsonLd = {
 export default function Seo({ titulo, descricao, caminho = "/", jsonLd, noindex = false }) {
   const tituloCompleto = titulo
     ? `${titulo} | ${EMPRESA.nome}`
-    : `${EMPRESA.nome} | Serviços de limpeza em Lisboa, Sintra e Cascais`;
+    : `${EMPRESA.marca} | Limpeza de alojamento local em Lisboa, Sintra e Cascais`;
 
   return (
     <Head>
@@ -35,7 +36,7 @@ export default function Seo({ titulo, descricao, caminho = "/", jsonLd, noindex 
       {VERIFICACAO.bing ? <meta name="msvalidate.01" content={VERIFICACAO.bing} /> : null}
 
       <meta property="og:type" content="website" />
-      <meta property="og:site_name" content={EMPRESA.nome} />
+      <meta property="og:site_name" content={EMPRESA.marca} />
       <meta property="og:title" content={tituloCompleto} />
       <meta property="og:description" content={descricao} />
       <meta property="og:url" content={SITE + caminho} />
@@ -43,7 +44,7 @@ export default function Seo({ titulo, descricao, caminho = "/", jsonLd, noindex 
       <meta property="og:image" content={SITE + IMAGEM_PARTILHA.src} />
       <meta property="og:image:width" content={String(IMAGEM_PARTILHA.largura)} />
       <meta property="og:image:height" content={String(IMAGEM_PARTILHA.altura)} />
-      <meta property="og:image:alt" content={EMPRESA.nome} />
+      <meta property="og:image:alt" content={`${EMPRESA.marca}: limpeza de alojamento local em Lisboa`} />
       <meta name="twitter:card" content="summary_large_image" />
 
       {caminho === "/" ? (
@@ -69,7 +70,10 @@ export const negocioJsonLd = {
   "@context": "https://schema.org",
   "@type": "HouseCleaningService",
   "@id": `${SITE}/#negocio`,
-  name: EMPRESA.nome,
+  name: EMPRESA.marca,
+  alternateName: [EMPRESA.nome, EMPRESA.nomeAntigo],
+  logo: `${SITE}/logo.png`,
+  founder: { "@type": "Person", name: "Mary Andrade" },
   description: EMPRESA.descricao,
   telephone: EMPRESA.telefone,
   email: EMPRESA.email,

@@ -1,10 +1,10 @@
 import Link from "next/link";
-import logo from "../assets/logo.svg";
+import Marca from "./Marca";
 import { EMPRESA, VERTICAIS, SERVICOS, CONCELHOS } from "../lib/negocio";
 import { INDICE_SEO } from "../lib/seo-indice";
 
 // O rodapé anterior era o do template em inglês: Marketing, Analytics, Commerce, API Status,
-// Jobs, Press, e "© 2020 Mary Cleans, Inc.". Nada disso existia.
+// Jobs, Press, e "© 2020 Clean My Hostel, Inc.". Nada disso existia.
 
 const ANO = new Date().getFullYear();
 
@@ -14,13 +14,10 @@ export default function Footer() {
       <div className="secao py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <div className="flex items-center gap-3">
-              <img src={logo.src} alt="" className="h-10 w-10" />
-              <span className="font-bold tracking-tight text-tinta-900">Mary Cleans</span>
-            </div>
+            <Marca tom="claro" />
             <p className="mt-4 text-sm leading-6 text-tinta-600">
-              Serviços de limpeza para alojamento local, mediação imobiliária e habitação,
-              em Lisboa, Sintra e Cascais.
+              Limpeza de alojamento local (apartamentos, casas e hostels), mediação imobiliária
+              e habitação, em Lisboa, Sintra e Cascais. Antes chamava-se Mary Cleans.
             </p>
             <a
               href={`tel:${EMPRESA.telefoneDigitos}`}
@@ -100,7 +97,7 @@ export default function Footer() {
 
         <div className="mt-10 flex flex-col gap-4 border-t border-tinta-200 pt-7 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-tinta-500">
-            &copy; {ANO} Mary Cleans. Todos os direitos reservados.{" "}
+            &copy; {ANO} {EMPRESA.marca}. Todos os direitos reservados.{" "}
             <a href="https://www.beabstracto.com" className="underline underline-offset-2 hover:text-tinta-800">
               A company by Beabstracto
             </a>

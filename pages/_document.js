@@ -13,7 +13,9 @@ class MyDocument extends Document {
           <meta name="google-site-verification" content="9uQBtD8k6Lt7o0PkMtOYsxQcIZXys77Uv5arjmSI_Ao" />
           <script dangerouslySetInnerHTML={{ __html: SCRIPT_PROMO }} />
           <style>{`html[data-promo="off"] .promo-bf{display:none!important}`}</style>
-          <link rel="icon" href="/favicon.ico" />
+          <link rel="icon" href="/favicon.ico" sizes="32x32" />
+          <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+          <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         </Head>
         <body>
           <Main />

@@ -34,17 +34,18 @@ export default function HeroV2() {
         <div className="min-w-0 lg:col-span-7">
           <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-marca-200 backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-[#5fd0a0]" aria-hidden="true" />
-            Lisboa, Sintra e Cascais
+            Apartamentos, casas e hostels · Lisboa, Sintra e Cascais
           </p>
 
           <h1 className="mt-6 text-[2.1rem] font-bold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl xl:text-[3.5rem]">
-            Limpeza de alojamento local em Lisboa,{" "}
-            <span className="text-marca-200">com a casa pronta antes do check-in.</span>
+            Limpeza de alojamento local,{" "}
+            <span className="text-marca-200">do apartamento ao hostel.</span>
           </h1>
 
           <p className="mt-6 max-w-xl text-lg leading-8 text-white/80">
-            Para gestoras de alojamento local e imobiliárias. A mesma equipa em todas as casas,
-            preço fechado por imóvel e relatório com fotografias depois de cada limpeza.
+            A casa pronta antes do próximo check-in, seja um apartamento no Airbnb, uma casa de
+            férias ou um hostel. A mesma equipa em todas as casas, preço fechado por imóvel e
+            relatório com fotografias depois de cada limpeza.
           </p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">

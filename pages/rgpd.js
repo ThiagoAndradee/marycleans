@@ -9,7 +9,7 @@ export default function Rgpd() {
   return (
     <Pagina
       titulo="RGPD"
-      descricao="Como exercer os direitos previstos no Regulamento Geral de Protecao de Dados junto da Mary Cleans, e como tratamos dados no ambito de contratos de prestacao de servico."
+      descricao="Como exercer os direitos previstos no Regulamento Geral de Protecao de Dados junto da Clean My Hostel, e como tratamos dados no ambito de contratos de prestacao de servico."
       caminho="/rgpd"
     >
       <section className="secao py-14 sm:py-16">
@@ -29,7 +29,7 @@ export default function Rgpd() {
             <h2 className="text-titulo-3">Clientes empresariais e contratos</h2>
             <p className="mt-2 text-sm leading-6">
               Num contrato de limpeza de imoveis arrendados, o cliente e o responsavel pelo
-              tratamento dos dados dos seus hospedes ou inquilinos, e a Mary Cleans atua como
+              tratamento dos dados dos seus hospedes ou inquilinos, e a Clean My Hostel atua como
               subcontratante quando trata desses dados por conta dele. Nesse caso, e celebrado
               um acordo de subcontratacao com as obrigacoes do artigo 28 do RGPD, incluindo
               confidencialidade, seguranca, e eliminacao ou devolucao dos dados no fim do

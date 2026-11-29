@@ -18,7 +18,7 @@ export default function Zonas({ concelhos }) {
     "@type": "CollectionPage",
     "@id": `${SITE}/zonas#pagina`,
     url: `${SITE}/zonas`,
-    name: "Zonas onde a Mary Cleans trabalha",
+    name: "Zonas onde a Clean My Hostel trabalha",
     inLanguage: "pt-PT",
     about: { "@id": `${SITE}/#negocio` },
     mainEntity: {
@@ -32,7 +32,7 @@ export default function Zonas({ concelhos }) {
   return (
     <Pagina
       titulo="Zonas de Serviço em Lisboa, Sintra e Cascais"
-      descricao="Onde a Mary Cleans faz limpeza de alojamento local e de imóveis: bairros de Lisboa, Sintra, Cascais, Oeiras e Amadora, com uma página para cada zona."
+      descricao="Onde a Clean My Hostel faz limpeza de alojamento local e de imóveis: bairros de Lisboa, Sintra, Cascais, Oeiras e Amadora, com uma página para cada zona."
       caminho="/zonas"
       jsonLd={jsonLd}
     >

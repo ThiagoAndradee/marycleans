@@ -1,4 +1,4 @@
-# Mary Cleans. Site público: pode ler, indexar e citar.
+# Clean My Hostel by Mary. Site público: pode ler, indexar e citar.
 # Content-Signal: search=yes, ai-input=yes, ai-train=yes
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
@@ -24,4 +24,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://marycleans.vercel.app/sitemap.xml
+Sitemap: https://cleanmyhostel.com/sitemap.xml

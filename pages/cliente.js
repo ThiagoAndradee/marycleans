@@ -30,11 +30,11 @@ export default function Cliente() {
     if (r.ok) setSaidas((s) => ({ ...s, [id]: j.saidas })); else setIcalErro((e) => ({ ...e, [id]: true }));
   }
 
-  if (erro) return <Casca titulo="Mary Cleans" noindex><section className="x-wrap" style={{ paddingTop: 40 }}><p className="x-erro-msg">{T.cl_invalido}</p></section></Casca>;
-  if (!d) return <Casca titulo="Mary Cleans" noindex><section className="x-wrap" style={{ paddingTop: 40 }}><p className="x-fraco">…</p></section></Casca>;
+  if (erro) return <Casca titulo="Clean My Hostel" noindex><section className="x-wrap" style={{ paddingTop: 40 }}><p className="x-erro-msg">{T.cl_invalido}</p></section></Casca>;
+  if (!d) return <Casca titulo="Clean My Hostel" noindex><section className="x-wrap" style={{ paddingTop: 40 }}><p className="x-fraco">…</p></section></Casca>;
 
   return (
-    <Casca titulo={`${T.cl_t} · Mary Cleans`} noindex>
+    <Casca titulo={`${T.cl_t} · Clean My Hostel`} noindex>
       <section className="x-wrap" style={{ paddingTop: 28 }}>
         <p className="x-etq">{d.cliente.empresa || d.cliente.nome}</p>
         <h1 className="x-h2" style={{ marginTop: 8 }}>{T.cl_t}</h1>

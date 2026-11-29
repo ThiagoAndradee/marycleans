@@ -7,7 +7,7 @@ export default function Privacidade() {
   return (
     <Pagina
       titulo="Politica de Privacidade"
-      descricao="Como a Mary Cleans trata os dados pessoais recolhidos no pedido de orcamento e na prestacao do servico."
+      descricao="Como a Clean My Hostel trata os dados pessoais recolhidos no pedido de orcamento e na prestacao do servico."
       caminho="/privacidade"
     >
       <section className="secao py-14 sm:py-16">
@@ -19,7 +19,7 @@ export default function Privacidade() {
           <div>
             <h2 className="text-titulo-3">Quem trata os seus dados</h2>
             <p className="mt-2 text-sm leading-6">
-              A responsavel pelo tratamento e a Mary Cleans, contactavel pelo numero{" "}
+              A responsavel pelo tratamento e a Clean My Hostel, contactavel pelo numero{" "}
               {EMPRESA.telefone}.
             </p>
           </div>

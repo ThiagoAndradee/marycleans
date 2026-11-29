@@ -82,7 +82,7 @@ function jsonLd(guia) {
 }
 
 export default function Guia({ guia, outros }) {
-  const wa = WHATSAPP("Bom dia. Li o guia da Mary Cleans e queria uma proposta de limpeza para um alojamento local em ");
+  const wa = WHATSAPP("Bom dia. Li o guia da Clean My Hostel e queria uma proposta de limpeza para um alojamento local em ");
   return (
     <Pagina titulo={guia.titulo} descricao={guia.descricao} caminho={`/guias/${guia.slug}`} jsonLd={jsonLd(guia)}>
       <article>

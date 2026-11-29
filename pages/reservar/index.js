@@ -204,12 +204,12 @@ export default function Reservar() {
   const passos = [T.p_casa, T.p_roupa, T.p_quando, T.p_dados];
 
   return (
-    <Casca titulo={lang === "en" ? "Book a short-let turnover clean · Mary Cleans" : "Marcar limpeza de alojamento local · Mary Cleans"} descricao={T.hero_sub}>
+    <Casca titulo={lang === "en" ? "Book a short-let turnover clean · Clean My Hostel" : "Marcar limpeza de alojamento local · Clean My Hostel"} descricao={T.hero_sub}>
       {/* ---------- topo: a marcação logo à mão ---------- */}
       <section className="x-wrap x-topo" style={{ paddingBottom: 24 }}>
         {/* bloco do topo em largura toda; por baixo, formulário e foto + orçamento a começar na mesma linha */}
         <div>
-            <p className="x-etq">{T.hero_etq}</p>
+            <p className="x-etq">{T.marca_sub} · {T.hero_etq}</p>
             <h1 className="x-h1" style={{ marginTop: 16, fontSize: "clamp(2.2rem, 4.9vw, 4rem)", maxWidth: 1120 }}>{T.hero_t1}<br /><span className="x-grad">{T.hero_t2}</span></h1>
             <p className="x-fraco" style={{ marginTop: 10, fontWeight: 600 }}>📍 {T.hero_area}</p>
             <div className="x-topo-linha">

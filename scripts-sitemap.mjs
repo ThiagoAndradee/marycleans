@@ -13,7 +13,7 @@ const slugs = (nomeArray) => {
 };
 
 // Mesma regra de lib/site.js (aqui não dá para importar, o ficheiro não é ESM).
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://marycleans.vercel.app").replace(/\/+$/, "");
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://cleanmyhostel.com").replace(/\/+$/, "");
 const rotas = [
   "/",
   "/servicos",
@@ -78,7 +78,7 @@ console.log(`sitemap.xml: ${rotas.length} rotas em ${SITE}`);
 
 writeFileSync(
   "./public/robots.txt",
-  `# Mary Cleans. Site público: pode ler, indexar e citar.
+  `# Clean My Hostel by Mary. Site público: pode ler, indexar e citar.
 # Content-Signal: search=yes, ai-input=yes, ai-train=yes
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
@@ -110,7 +110,7 @@ Sitemap: ${SITE}/sitemap.xml
 
 // llms.txt é escrito à mão; aqui só se troca o domínio de todos os links para o atual.
 const llms = readFileSync("./public/llms.txt", "utf8");
-const llmsNovo = llms.replace(/https:\/\/(?:www\.marycleans\.pt|marycleans\.vercel\.app)/g, SITE);
+const llmsNovo = llms.replace(/https:\/\/(?:www\.marycleans\.pt|marycleans\.vercel\.app|cleanmyhostel\.com)/g, SITE);
 if (llmsNovo !== llms) writeFileSync("./public/llms.txt", llmsNovo);
 
 // Rotas que existem. TextoComLinks usa esta lista para não gerar link para página que

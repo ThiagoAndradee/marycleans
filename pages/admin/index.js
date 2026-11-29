@@ -108,10 +108,10 @@ export default function Admin() {
 
   if (!entrou) {
     return (
-      <Casca titulo="Painel · Mary Cleans" noindex admin semRodape>
+      <Casca titulo="Painel · Clean My Hostel" noindex admin semRodape>
         <section className="x-wrap" style={{ paddingTop: 60, maxWidth: 460 }}>
           <form className="x-card" onSubmit={entrar}>
-            <h1 className="x-h2">Painel da Mary Cleans</h1>
+            <h1 className="x-h2">Painel da Clean My Hostel</h1>
             <p className="x-sub" style={{ marginTop: 6, fontSize: "1rem" }}>Pedidos, agenda e disponibilidade.</p>
             <label className="x-lbl" htmlFor="f-chave" style={{ marginTop: 16 }}>Chave do painel</label>
             <input id="f-chave" type="password" autoComplete="current-password" className={`x-in${erroLogin ? " x-erro" : ""}`} value={chave} onChange={(e) => setChave(e.target.value)} />
@@ -128,7 +128,7 @@ export default function Admin() {
   const semAcesso = visiveis.filter((x) => !x.acesso && ["recebido", "confirmado", "agendado"].includes(x.estado));
 
   return (
-    <Casca titulo="Painel · Mary Cleans" noindex admin semRodape>
+    <Casca titulo="Painel · Clean My Hostel" noindex admin semRodape>
       <section className="x-wrap" style={{ paddingTop: 20, paddingBottom: 60 }}>
         <div style={{ display: "grid", gap: 10 }} className="grid-cols-2 sm:grid-cols-4">
           {[["Novos para confirmar", visiveis.filter((x) => x.estado === "recebido").length, "var(--azul-t)"], ["Limpezas hoje", deHoje.length, "var(--verde-t)"], ["Sem acesso à casa", semAcesso.length, "var(--amarelo-t)"],

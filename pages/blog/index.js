@@ -15,10 +15,10 @@ export default function Blog({ posts }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Blog",
-    name: "Blog Mary Cleans",
+    name: "Blog Clean My Hostel",
     url: `${SITE}/blog`,
     inLanguage: "pt-PT",
-    publisher: { "@type": "Organization", name: "Mary Cleans", url: SITE },
+    publisher: { "@type": "Organization", name: "Clean My Hostel", url: SITE },
     blogPost: posts.map((p) => ({
       "@type": "BlogPosting",
       headline: p.titulo,

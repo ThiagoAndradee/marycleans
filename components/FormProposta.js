@@ -5,12 +5,12 @@ import { PromoNota, usePromo } from "./PromoFaixa";
 
 // Formulário curto de proposta para empresas (gestoras de alojamento local, imobiliárias).
 //
-// O pedido segue por email através do FormSubmit (formsubmit.co) para EMPRESA.email.
+// O pedido segue por email através do FormSubmit (formsubmit.co) para EMPRESA.emailPedidos.
 // No primeiro envio o FormSubmit manda um email de activação para essa caixa: enquanto
 // ninguém clicar nele, os pedidos não são entregues. Se o envio falhar por qualquer motivo,
 // o formulário mostra o resumo e oferece o WhatsApp, para o pedido não se perder.
 const ENVIO_LIGADO = true;
-const DESTINO = `https://formsubmit.co/ajax/${EMPRESA.email}`;
+const DESTINO = `https://formsubmit.co/ajax/${EMPRESA.emailPedidos}`;
 
 const VAZIO = { empresa: "", imoveis: "", zona: "", frequencia: "", contacto: "" };
 
