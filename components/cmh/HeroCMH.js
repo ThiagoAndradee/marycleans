@@ -20,13 +20,15 @@ function Seta({ escura = false }) {
 // Cartão da fundadora: a mesma foto e o mesmo perfil de LinkedIn usados na marcação (escolhidos a 26/11).
 function CartaoMary({ className = "" }) {
   return (
-    <a href="https://www.linkedin.com/in/mary-andrade-5a9487452/" target="_blank" rel="noopener noreferrer" aria-label="Perfil de LinkedIn da Mary Andrade, abre noutra aba" className={`group inline-flex items-center gap-4 rounded-[1.4rem] border border-white bg-white p-3 pr-5 shadow-[0_20px_45px_-28px_rgba(13,42,56,0.55)] transition hover:-translate-y-0.5 ${className}`}>
+    <a href="https://www.linkedin.com/in/mary-andrade-5a9487452/" target="_blank" rel="noopener noreferrer" aria-label="Perfil de LinkedIn da Mary Andrade, abre noutra aba" className={`group inline-flex min-w-[17rem] items-center gap-4 rounded-[1.4rem] border border-white bg-white p-3 pr-3 shadow-[0_20px_45px_-28px_rgba(13,42,56,0.55)] transition hover:-translate-y-0.5 ${className}`}>
       <img src="/media/mary-andrade.jpg" alt="" width="64" height="64" className="h-16 w-16 rounded-full object-cover ring-4 ring-ceu-100" />
       <span className="flex flex-col">
         <b className="text-base font-bold text-tinta-900">Mary Andrade</b>
         <span className="text-sm text-tinta-500">Fundadora</span>
       </span>
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="ml-2 shrink-0 self-start"><rect width="24" height="24" rx="5" fill="#0a66c2" /><path fill="#fff" d="M6.9 9.4h2.6V18H6.9zM8.2 5.3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM11.1 9.4h2.5v1.2h.1c.4-.7 1.2-1.4 2.6-1.4 2.7 0 3.2 1.8 3.2 4.1V18h-2.6v-4.2c0-1 0-2.3-1.4-2.3s-1.6 1.1-1.6 2.2V18h-2.6z" /></svg>
+      <span className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-xl text-marca-600 transition-colors group-hover:bg-ceu-50 group-hover:text-marca-800" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+      </span>
     </a>
   );
 }
