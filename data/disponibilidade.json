@@ -1,0 +1,9 @@
+{
+  "_leia": "Disponibilidade padrão da Mary. O admin (/admin, separador Disponibilidade) grava por cima disto no armazenamento; este ficheiro só vale enquanto ninguém mudou nada lá. Dias: 0 = domingo ... 6 = sábado. null = não trabalha.",
+  "semana": { "0": null, "1": [8, 20], "2": [8, 20], "3": [8, 20], "4": [8, 20], "5": [8, 20], "6": [9, 18] },
+  "bloqueios": ["2026-12-25", "2027-01-01"],
+  "equipas": 1,
+  "passo_min": 30,
+  "antecedencia_horas": 3,
+  "dias_visiveis": 21
+}

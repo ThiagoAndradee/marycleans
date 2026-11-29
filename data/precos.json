@@ -1,0 +1,136 @@
+{
+  "_leia": "Tabela do orçamento instantâneo de limpeza de alojamento local. Valores em euros, SEM IVA. 15 € por hora de trabalho. Cada divisão conta por unidade, em minutos NO LOCAL com a equipa (pessoas_por_visita): preço = minutos x pessoas x 15 €/60. Calibrado para ficar perto da tabela de 26/11 (T0 30 €, T1 40 €, T2 50 €, T3 67,50 €, T4 77,50 € com 1 sala, 1 cozinha, camas de casal e as casas de banho normais). Extras com quantidade (escadas, vidros, varandas) contam em minutos de TRABALHO de uma pessoa: preço = minutos x 15 €/60. Tudo com \"a_validar\": true é proposta e precisa do ok da Mary. O servidor recalcula sempre com este ficheiro.",
+  "atualizado": "2026-11-29",
+  "moeda": "EUR",
+  "hora_trabalho": 15,
+  "pessoas_por_visita": 2,
+  "minimo_visita": 30,
+  "iva": {
+    "taxa": 0.23,
+    "a_validar": true,
+    "nota": "Regime de IVA da Mary por confirmar (MC-Q06)."
+  },
+  "casa": {
+    "a_validar": true,
+    "nota": "Minutos no local por unidade, com a equipa. Sala 20 min (10 €), cozinha 25 min (12,50 €), quarto 15 min (7,50 €), casa de banho 15 min (7,50 €). Camas: troca de roupa 5 min por cama (2,50 €), sofá-cama 8 min (4 €).",
+    "unidades": {
+      "salas": 20,
+      "cozinhas": 25,
+      "quartos": 15,
+      "banhos": 15
+    },
+    "camas": {
+      "casal": 5,
+      "solteiro": 5,
+      "sofa": 8
+    },
+    "ajuste_min_pct": 0.8,
+    "ajuste_passo": 15
+  },
+  "roupa": {
+    "fornecida": {
+      "por_jogo": 0,
+      "nota": "Trocamos com os jogos do alojamento e deixamos a roupa usada no sítio combinado. Incluído."
+    },
+    "lavandaria": {
+      "por_jogo": 12,
+      "a_validar": true,
+      "ativo": false,
+      "nota": "DESLIGADA: a Mary não lava (confirmado 27/09, reforçado 29/11). Aparece só em 'Não incluído'. Se um dia houver lavandaria parceira: \"ativo\": true (por jogo; mercado 8 a 18 €)."
+    },
+    "nenhuma": {
+      "por_jogo": 0,
+      "nota": "Sem troca de roupa."
+    }
+  },
+  "extras": {
+    "janelas": {
+      "a_validar": true,
+      "min_trabalho": {
+        "dentro": 5,
+        "ambos": 10
+      },
+      "nota": "Por janela normal: só por dentro 5 min (1,25 €), por dentro e por fora 10 min (2,50 €), com caixilho."
+    },
+    "portas_vidro": {
+      "a_validar": true,
+      "min_trabalho": {
+        "dentro": 10,
+        "ambos": 20
+      },
+      "nota": "Portas de varanda e vidros grandes: só por dentro 10 min (2,50 €), por dentro e por fora 20 min (5,00 €)."
+    },
+    "varandas": {
+      "a_validar": true,
+      "min_trabalho": 30,
+      "nota": "Por varanda ou terraço até cerca de 10 m² (7,50 €). Maiores contam como duas."
+    },
+    "consumiveis": {
+      "a_validar": true,
+      "preco": 0,
+      "nota": "Reposição de consumíveis do alojamento (papel, sabonete, café). Incluída; os produtos são do proprietário."
+    }
+  },
+  "urgencia": {
+    "a_validar": true,
+    "amanha": 0.2,
+    "hoje": 0.4
+  },
+  "deslocacao": {
+    "a_validar": true,
+    "nota": "Taxa de deslocação por zona (sem IVA). Lisboa incluída. Margem Sul é proposta (a validar com a Mary). Zonas e localidades em data/zonas.json.",
+    "zonas": {
+      "lisboa": 0,
+      "almada": 5,
+      "seixal": 5,
+      "barreiro": 8,
+      "moita": 8,
+      "sesimbra": 10,
+      "azeitao": 10
+    }
+  },
+  "confirmacao": {
+    "a_validar": true,
+    "horas": 2,
+    "horario": [
+      8,
+      20
+    ]
+  },
+  "pagamento": {
+    "metodos_online": [
+      "card",
+      "mb_way"
+    ]
+  },
+  "outros_servicos": {
+    "_nota": "Fora da primeira tela. Ficam como \"peça orçamento\". Preços da tabela de 26/11 só para referência.",
+    "venda": {
+      "T0": 60,
+      "T1": 75,
+      "T2": 90,
+      "T3": 120,
+      "T4": 150
+    },
+    "posobra": {
+      "T0": 90,
+      "T1": 120,
+      "T2": 165,
+      "T3": 210,
+      "T4": 270
+    },
+    "profunda": {
+      "T0": 75,
+      "T1": 90,
+      "T2": 120,
+      "T3": 150,
+      "T4": 180
+    }
+  },
+  "minimo_visita_nota": "Valor mínimo do pedido (a validar com a Mary). Quando o total fica abaixo, o orçamento mostra a linha 'valor mínimo por visita'.",
+  "escadas": {
+    "a_validar": true,
+    "min_trabalho_por_andar": 20,
+    "nota": "Escadas do prédio, por andar (degraus, patamar e corrimão): 20 min de trabalho = 5,00 €. A validar com a Mary."
+  }
+}

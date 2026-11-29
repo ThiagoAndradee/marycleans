@@ -1,0 +1,3 @@
+{
+  "crons": [{ "path": "/api/exp/lembretes", "schedule": "0 17 * * *" }]
+}

@@ -1,0 +1,47 @@
+{
+  "_leia": "Zonas onde se marca online (29/11/2026: só Lisboa e Margem Sul, do centro de Lisboa até Amora e até Azeitão). Lisboa: as 24 freguesias do concelho (reorganização de 2012). Margem Sul: localidades conhecidas de cada freguesia, para a busca encontrar o nome que o cliente escreve. 'zona' liga à taxa de deslocação em precos.json (deslocacao.zonas). Fora desta lista: 'Outra zona: pedir orçamento', sem marcação online.",
+  "grupos": [
+    {
+      "grupo": "Lisboa",
+      "concelho": "Lisboa",
+      "zona": "lisboa",
+      "locais": ["Ajuda", "Alcântara", "Alvalade", "Areeiro", "Arroios", "Avenidas Novas", "Beato", "Belém", "Benfica", "Campo de Ourique", "Campolide", "Carnide", "Estrela", "Lumiar", "Marvila", "Misericórdia", "Olivais", "Parque das Nações", "Penha de França", "Santa Clara", "Santa Maria Maior", "Santo António", "São Domingos de Benfica", "São Vicente"]
+    },
+    {
+      "grupo": "Margem Sul",
+      "concelho": "Almada",
+      "zona": "almada",
+      "locais": ["Almada", "Cacilhas", "Pragal", "Cova da Piedade", "Laranjeiro", "Feijó", "Costa da Caparica", "Caparica", "Trafaria", "Charneca de Caparica", "Sobreda"]
+    },
+    {
+      "grupo": "Margem Sul",
+      "concelho": "Seixal",
+      "zona": "seixal",
+      "locais": ["Amora", "Cruz de Pau", "Corroios", "Seixal", "Arrentela", "Aldeia de Paio Pires", "Fernão Ferro"]
+    },
+    {
+      "grupo": "Margem Sul",
+      "concelho": "Barreiro",
+      "zona": "barreiro",
+      "locais": ["Barreiro", "Lavradio", "Alto do Seixalinho", "Santo André", "Verderena", "Santo António da Charneca", "Palhais", "Coina"]
+    },
+    {
+      "grupo": "Margem Sul",
+      "concelho": "Moita",
+      "zona": "moita",
+      "locais": ["Moita", "Alhos Vedros", "Baixa da Banheira", "Vale da Amoreira"]
+    },
+    {
+      "grupo": "Margem Sul",
+      "concelho": "Sesimbra",
+      "zona": "sesimbra",
+      "locais": ["Quinta do Conde"]
+    },
+    {
+      "grupo": "Margem Sul",
+      "concelho": "Setúbal",
+      "zona": "azeitao",
+      "locais": ["Vila Nogueira de Azeitão", "Vila Fresca de Azeitão"]
+    }
+  ]
+}
