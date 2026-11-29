@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import Casca, { useLang } from "../components/exp/Casca";
-import { t, dataLonga } from "../lib/exp/textos";
+import { t, dataLonga, nBanhos } from "../lib/exp/textos";
 import { euro } from "../lib/exp/calculo";
 
 export default function Cliente() {
@@ -49,7 +49,7 @@ export default function Cliente() {
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
                   <div>
                     <p className="x-h3">{a.nome || a.morada}</p>
-                    <p className="x-fraco">{a.nome ? `${a.morada}, ` : ""}{a.concelho} · T{a.casa.quartos} · {a.casa.banhos} {T.banhos.toLowerCase()}</p>
+                    <p className="x-fraco">{a.nome ? `${a.morada}, ` : ""}{a.concelho} · T{a.casa.quartos} · {nBanhos(a.casa.banhos, lang)}</p>
                   </div>
                   {ult ? <span className="x-chip" style={{ flex: "none", alignSelf: "flex-start", whiteSpace: "nowrap" }}>{euro(ult.preco.total, lang)}</span> : null}
                 </div>

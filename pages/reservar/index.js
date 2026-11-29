@@ -5,10 +5,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import Casca, { useLang } from "../../components/exp/Casca";
-import Planta3D from "../../components/exp/Planta3D";
 import Resumo from "../../components/exp/Resumo";
 import VideoSlot from "../../components/exp/VideoSlot";
-import { t, dataLonga } from "../../lib/exp/textos";
+import { t, dataLonga, nQuartos, nBanhos } from "../../lib/exp/textos";
 import { orcamento, agoraLisboa, somarDias, euro, duracao, paraMin, hm, PRECOS } from "../../lib/exp/calculo";
 import { CONCELHOS } from "../../lib/negocio";
 
@@ -209,11 +208,24 @@ export default function Reservar() {
               </p>
             </div>
           </div>
-          <div className="x-flutua" style={{ position: "relative" }}>
-            <Planta3D quartos={casa.quartos} banhos={casa.banhos} varanda={casa.varanda} label={`T${casa.quartos}`} />
-            <div style={{ position: "absolute", left: "6%", top: "8%" }} className="x-chip a">↗ {modo === "checkout" ? `${T.hora_saida} ${saida}` : dataLonga(dataAlvo, lang)}</div>
-            <div style={{ position: "absolute", right: "4%", bottom: "14%" }} className="x-chip">✓ {modo === "checkout" ? (chegada ? `${T.hora_chegada} ${chegada}` : dataLonga(dataAlvo, lang)) : `${T.hora_checkin} ${checkin}`}</div>
-            <div style={{ position: "absolute", left: "10%", bottom: "4%" }} className="x-chip v">{euro(orc.total, lang)} · {duracao(orc.minutos)}</div>
+          {/* lado direito: casa arrumada (foto real do site) + resumo que muda com as respostas */}
+          <div className="x-card hidden lg:block" style={{ padding: 14 }}>
+            <img src="/media/depois.jpg" alt={lang === "en" ? "Living room of a short-let flat, tidy and ready for the next guest" : "Sala de um alojamento local arrumada e pronta para o próximo hóspede"} className="x-foto" />
+            <div style={{ padding: "16px 8px 6px" }}>
+              <p className="x-etq">{T.resumo_t}</p>
+              <dl style={{ marginTop: 8, display: "grid", gap: 2 }}>
+                {[
+                  [T.ac_casa, `${nQuartos(casa.quartos, lang)} · ${nBanhos(casa.banhos, lang)}`],
+                  [T.camas_t, [[casa.camas.casal, T.cama_casal], [casa.camas.solteiro, T.cama_solteiro], [casa.camas.sofa, T.cama_sofa]].filter(([n]) => n).map(([n, k]) => `${n} ${k.toLowerCase()}`).join(", ") || "—"],
+                  [T.roupa_t, T[`roupa_${casa.roupa}`]],
+                  [modo === "checkout" ? T.data_saida : T.data_checkin, `${dataLonga(dataAlvo, lang)} · ${modo === "checkout" ? `${saida}${chegada ? ` → ${chegada}` : ""}` : `${T.hora_checkin.toLowerCase()} ${checkin}`}`],
+                  [T.tempo_t, duracao(orc.minutos)],
+                ].map(([k, v]) => (
+                  <div key={k} className="x-linha" style={{ padding: "7px 0", borderBottom: "1px solid var(--linha)" }}><dt>{k}</dt><dd style={{ margin: 0, fontWeight: 600, color: "var(--txt)", textAlign: "right" }}>{v}</dd></div>
+                ))}
+              </dl>
+              <div className="x-total" style={{ borderTop: 0 }}><span style={{ fontWeight: 700 }}>{T.resumo_total} <span className="x-fraco">({lang === "en" ? "incl. VAT" : "com IVA"})</span></span><b>{euro(orc.total, lang)}</b></div>
+            </div>
           </div>
         </div>
       </section>

@@ -42,8 +42,8 @@ export default function Obrigado() {
         {p ? (
           <div style={{ display: "grid", gap: 24 }} className="grid-cols-1 lg:grid-cols-[1fr_360px]">
             <div>
-              <div style={{ width: 72, height: 72, borderRadius: 24, display: "grid", placeItems: "center", background: "linear-gradient(135deg,#4ac199,#51c7f4)", boxShadow: "0 20px 60px -20px #4ac199" }} aria-hidden="true">
-                <svg width="38" height="38" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" stroke="#04261b" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <div style={{ width: 72, height: 72, borderRadius: 24, display: "grid", placeItems: "center", background: "#1f9e74", boxShadow: "0 14px 34px -16px rgba(31,158,116,.8)" }} aria-hidden="true">
+                <svg width="38" height="38" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </div>
               <h1 className="x-h1" style={{ marginTop: 18, fontSize: "clamp(2.2rem,6vw,3.6rem)" }}>{T.ob_t}</h1>
               <p className="x-sub" style={{ marginTop: 8 }}>{T.ob_sub} {router.query.pago ? <span className="x-chip v">{T.pag_pago}</span> : null}</p>

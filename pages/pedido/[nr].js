@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import Link from "next/link";
 import Casca, { useLang } from "../../components/exp/Casca";
 import Resumo from "../../components/exp/Resumo";
-import { t, dataLonga } from "../../lib/exp/textos";
+import { t, dataLonga, nQuartos, nBanhos } from "../../lib/exp/textos";
 import { duracao } from "../../lib/exp/calculo";
 import { WHATSAPP } from "../../lib/negocio";
 
@@ -126,7 +126,7 @@ export default function Pedido() {
           <aside className="x-card">
             <p className="x-etq">{T.ac_casa}</p>
             <p style={{ marginTop: 8, color: "var(--sub)", lineHeight: 1.6 }}>
-              {c.quartos === 0 ? T.quartos_0 : `${c.quartos} ${T.quartos.toLowerCase()}`} · {c.banhos} {T.banhos.toLowerCase()}<br />
+              {nQuartos(c.quartos, lang)} · {nBanhos(c.banhos, lang)}<br />
               {T.camas_t}: {c.camas.casal} {T.cama_casal.toLowerCase()}, {c.camas.solteiro} {T.cama_solteiro.toLowerCase()}{c.camas.sofa ? `, ${c.camas.sofa} ${T.cama_sofa.toLowerCase()}` : ""}<br />
               {T[`roupa_${c.roupa}`]}{c.janelas ? ` · ${T.extra_janelas}` : ""}{c.varanda ? ` · ${T.extra_varanda}` : ""}<br />
               {T.tempo_t}: {duracao(p.preco.minutos)}

@@ -5,7 +5,9 @@ import Casca from "../../components/exp/Casca";
 import { dataLonga } from "../../lib/exp/textos";
 import { euro, duracao, agoraLisboa, somarDias, paraMin, PRECOS } from "../../lib/exp/calculo";
 
-const COLUNAS = [["recebido", "Novos", "#51c7f4"], ["confirmado", "Confirmados", "#fab60a"], ["agendado", "Equipa marcada", "#b9a6ff"], ["feito", "Feitos", "#4ac199"]];
+// cor da bolinha/bloco (fundo claro, texto escuro por cima)
+const COLUNAS = [["recebido", "Novos", "#cfeaf6"], ["confirmado", "Confirmados", "#fdebb5"], ["agendado", "Equipa marcada", "#e3dcff"], ["feito", "Feitos", "#cdeee0"]];
+const PONTO = { recebido: "#2b8eb4", confirmado: "#d99a00", agendado: "#7563c2", feito: "#1f9e74" };
 const PROXIMO = { recebido: ["confirmado", "Confirmar"], confirmado: ["agendado", "Marcar equipa"], agendado: ["feito", "Casa pronta"] };
 const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 const ROUPA = { fornecida: "troca com a roupa do alojamento", lavandaria: "lavandaria parceira", nenhuma: "sem troca" };
@@ -129,8 +131,8 @@ export default function Admin() {
     <Casca titulo="Painel · Mary Cleans" noindex admin semRodape>
       <section className="x-wrap" style={{ paddingTop: 20, paddingBottom: 60 }}>
         <div style={{ display: "grid", gap: 10 }} className="grid-cols-2 sm:grid-cols-4">
-          {[["Novos para confirmar", visiveis.filter((x) => x.estado === "recebido").length, "#51c7f4"], ["Limpezas hoje", deHoje.length, "#4ac199"], ["Sem acesso à casa", semAcesso.length, "#fab60a"],
-            ["Por receber", euro(visiveis.filter((x) => !x.pago && x.estado === "feito").reduce((s, x) => s + x.total, 0)), "#ff7a6b"]].map(([a, b, cor]) => (
+          {[["Novos para confirmar", visiveis.filter((x) => x.estado === "recebido").length, "var(--azul-t)"], ["Limpezas hoje", deHoje.length, "var(--verde-t)"], ["Sem acesso à casa", semAcesso.length, "var(--amarelo-t)"],
+            ["Por receber", euro(visiveis.filter((x) => !x.pago && x.estado === "feito").reduce((s, x) => s + x.total, 0)), "var(--vermelho-t)"]].map(([a, b, cor]) => (
             <div key={a} className="x-card" style={{ padding: 16 }}>
               <p className="x-fraco">{a}</p>
               <p style={{ fontSize: 30, fontWeight: 800, color: cor }}>{b}</p>
@@ -158,7 +160,7 @@ export default function Admin() {
               const itens = visiveis.filter((x) => x.estado === k);
               return (
                 <div key={k} className="x-col">
-                  <p style={{ fontWeight: 800, display: "flex", justifyContent: "space-between" }}><span><span style={{ color: cor }}>●</span> {nome}</span><span className="x-fraco">{itens.length}</span></p>
+                  <p style={{ fontWeight: 800, display: "flex", justifyContent: "space-between" }}><span><span style={{ color: PONTO[k] }}>●</span> {nome}</span><span className="x-fraco">{itens.length}</span></p>
                   {itens.map((x) => (
                     <button key={x.nr} type="button" className="x-kcard" onClick={() => abrir(x.nr)}>
                       <span style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><b>{dataLonga(x.data)} · {x.inicio}</b><b>{euro(x.total)}</b></span>
@@ -194,11 +196,11 @@ export default function Admin() {
                 const h = disp && disp.semana[String(dow)];
                 const fechado = !h || (disp.bloqueios || []).includes(d);
                 return (
-                  <div key={d} style={{ background: fechado ? "repeating-linear-gradient(45deg,rgba(255,255,255,.02) 0 8px,transparent 8px 16px)" : d === hoje ? "rgba(81,199,244,.05)" : undefined }}>
+                  <div key={d} style={{ background: fechado ? "repeating-linear-gradient(45deg,#f1f5f7 0 8px,#fff 8px 16px)" : d === hoje ? "rgba(81,199,244,.05)" : undefined }}>
                     <div style={{ height: 40, padding: "6px 8px", borderBottom: "1px solid var(--linha)", fontWeight: 700, fontSize: 13 }}>{dataLonga(d).split(",")[0]} {d.slice(8)}</div>
                     {visiveis.filter((x) => x.data === d && x.estado !== "cancelado").map((x) => {
                       const a = paraMin(x.inicio), b = paraMin(x.fim);
-                      const cor = (COLUNAS.find((c) => c[0] === x.estado) || [])[2] || "#51c7f4";
+                      const cor = (COLUNAS.find((c) => c[0] === x.estado) || [])[2] || "#cfeaf6";
                       return (
                         <button key={x.nr} className="x-bloco" style={{ top: 40 + ((a - 480) / 60) * 48, height: Math.max(26, ((b - a) / 60) * 48 - 2), background: cor }} onClick={() => abrir(x.nr)}>
                           <b>{x.inicio}–{x.fim}</b><br />{x.alojamento}

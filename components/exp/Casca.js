@@ -23,7 +23,7 @@ export default function Casca({ titulo, descricao, children, semRodape, noindex,
         <title>{titulo}</title>
         {descricao ? <meta name="description" content={descricao} /> : null}
         {noindex ? <meta name="robots" content="noindex,nofollow" /> : null}
-        <meta name="theme-color" content="#06121a" />
+        <meta name="theme-color" content="#ffffff" />
       </Head>
       <header className="x-top">
         <div className="x-wrap">
