@@ -10,6 +10,7 @@ class MyDocument extends Document {
       <Html lang="pt-PT">
         <Head>
           <meta charSet="utf-8" />
+          <meta name="google-site-verification" content="9uQBtD8k6Lt7o0PkMtOYsxQcIZXys77Uv5arjmSI_Ao" />
           <script dangerouslySetInnerHTML={{ __html: SCRIPT_PROMO }} />
           <style>{`html[data-promo="off"] .promo-bf{display:none!important}`}</style>
           <link rel="icon" href="/favicon.ico" />
