@@ -1,0 +1,442 @@
+// /reservar: landing de limpeza de alojamento local com a marcação logo no topo.
+// Preço na hora (data/precos.json), horários reais (disponibilidade da Mary + pedidos já marcados),
+// janela entre a saída e a chegada dos hóspedes. Pagamento online atrás de flag; por agora transferência depois.
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/router";
+import Link from "next/link";
+import Casca, { useLang } from "../../components/exp/Casca";
+import Planta3D from "../../components/exp/Planta3D";
+import Resumo from "../../components/exp/Resumo";
+import VideoSlot from "../../components/exp/VideoSlot";
+import { t, dataLonga } from "../../lib/exp/textos";
+import { orcamento, agoraLisboa, somarDias, euro, duracao, paraMin, hm, PRECOS } from "../../lib/exp/calculo";
+import { CONCELHOS } from "../../lib/negocio";
+
+const CASA0 = { quartos: 1, banhos: 1, camas: { casal: 1, solteiro: 0, sofa: 0 }, m2: "", roupa: "fornecida", janelas: false, varanda: false, minutos: 0 };
+const POR_MIN = (PRECOS.hora_trabalho * PRECOS.pessoas_por_visita) / 60;
+const DADOS0 = { nome: "", email: "", telefone: "", empresa: "", nif: "", aloj_nome: "", morada: "", acesso_tipo: "codigo", acesso_det: "", obs: "", gestor: false, pagamento: "depois", aceite: false };
+
+function Contador({ rotulo, valor, min = 0, max = 8, onChange, mostra }) {
+  return (
+    <div className="x-cont">
+      <span style={{ fontWeight: 600 }}>{rotulo}</span>
+      <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <button type="button" onClick={() => onChange(Math.max(min, valor - 1))} disabled={valor <= min} aria-label={`${rotulo} -1`}>−</button>
+        <output aria-live="polite">{mostra ? mostra(valor) : valor}</output>
+        <button type="button" onClick={() => onChange(Math.min(max, valor + 1))} disabled={valor >= max} aria-label={`${rotulo} +1`}>+</button>
+      </span>
+    </div>
+  );
+}
+
+function Opcao({ ativo, onClick, titulo, desc, extra, disabled, role = "radio" }) {
+  return (
+    <button type="button" role={role} aria-checked={ativo} className="x-opcao" onClick={onClick} disabled={disabled}>
+      <span className="x-bola" aria-hidden="true" />
+      <span style={{ flex: 1 }}>
+        <span style={{ display: "flex", justifyContent: "space-between", gap: 8, fontWeight: 700 }}>{titulo}{extra}</span>
+        {desc ? <span className="x-fraco" style={{ display: "block", marginTop: 4 }}>{desc}</span> : null}
+      </span>
+    </button>
+  );
+}
+
+export default function Reservar() {
+  const router = useRouter();
+  const lang = useLang();
+  const T = t(lang);
+  // A página é estática: a data de hoje só se calcula no browser (Lisboa), nunca no build.
+  const [hoje, setHoje] = useState("");
+  const [modo, setModo] = useState("checkout");
+  const [dataAlvo, setDataAlvo] = useState("");
+  const [saida, setSaida] = useState("11:00");
+  const [chegada, setChegada] = useState("15:00");
+  const [checkin, setCheckin] = useState("15:00");
+  const [casa, setCasa] = useState(CASA0);
+  const [concelho, setConcelho] = useState("Lisboa");
+  const [passo, setPasso] = useState(1);
+  const [disp, setDisp] = useState(null);
+  const [dia, setDia] = useState(null);
+  const [hora, setHora] = useState(null);
+  const [diaManual, setDiaManual] = useState(false);
+  const [dados, setDados] = useState(DADOS0);
+  const [erros, setErros] = useState([]);
+  const [msg, setMsg] = useState(null);
+  const [aEnviar, setAEnviar] = useState(false);
+  const [repetir, setRepetir] = useState(null); // {nr, rt?, c?, t?, nome}
+  const [comecou, setComecou] = useState(false);
+  const ancora = useRef(null);
+
+  // Repetir um pedido (área de cliente ou página do pedido) e saídas lidas do calendário de reservas
+  useEffect(() => {
+    if (!router.isReady) return;
+    const q = router.query;
+    const h = agoraLisboa().data;
+    setHoje(h);
+    if (q.data && /^\d{4}-\d{2}-\d{2}$/.test(q.data) && q.data >= h) { setDataAlvo(q.data); setModo("checkout"); if (q.chegada && q.chegada !== q.data) setChegada(""); }
+    else setDataAlvo(somarDias(h, 2));
+    if (!q.de) return;
+    const url = q.c ? `/api/exp/cliente?c=${encodeURIComponent(q.c)}&t=${encodeURIComponent(q.t)}` : `/api/exp/pedido?nr=${encodeURIComponent(q.de)}&t=${encodeURIComponent(q.t)}`;
+    fetch(url).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (!j) return;
+      const p = q.c ? (j.pedidos || []).find((x) => x.nr === q.de) : j.pedido;
+      if (!p) return;
+      setCasa({ ...CASA0, ...p.casa, m2: p.casa.m2 || "", minutos: 0 });
+      setConcelho(p.alojamento.concelho);
+      setDados((d) => ({ ...d, nome: p.contacto.nome, email: p.contacto.email, telefone: p.contacto.telefone, empresa: p.contacto.empresa, nif: p.contacto.nif,
+        aloj_nome: p.alojamento.nome, morada: p.alojamento.morada, acesso_tipo: p.acesso.tipo, obs: p.observacoes || "", aceite: true, gestor: !!q.c }));
+      setRepetir({ nr: p.nr, rt: q.c ? null : q.t, c: q.c || null, t: q.c ? q.t : null, nome: p.alojamento.nome || p.alojamento.morada });
+      setPasso(3);
+      setTimeout(() => ancora.current && ancora.current.scrollIntoView({ behavior: "smooth" }), 300);
+    });
+  }, [router.isReady]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const janela = useMemo(() => (modo === "checkout" ? { dia: dataAlvo, saida, chegada: chegada || null } : { dia: dataAlvo, saida: null, chegada: checkin }), [modo, dataAlvo, saida, chegada, checkin]);
+  const orc = useMemo(() => orcamento({ casa, data: dia || dataAlvo, concelho }), [casa, dia, dataAlvo, concelho]);
+
+  // Horários livres: recarrega quando muda o tempo na casa ou a janela entre hóspedes
+  useEffect(() => {
+    if (!hoje || !dataAlvo) return undefined;
+    const ctl = new AbortController();
+    const id = setTimeout(() => {
+      const qs = new URLSearchParams({ dur: String(orc.minutos), de: hoje, dias: "21", jdia: janela.dia });
+      if (janela.saida) qs.set("jde", janela.saida);
+      if (janela.chegada) qs.set("jate", janela.chegada);
+      fetch(`/api/exp/disponibilidade?${qs}`, { signal: ctl.signal }).then((r) => r.json()).then(setDisp).catch(() => {});
+    }, 200);
+    return () => { clearTimeout(id); ctl.abort(); };
+  }, [orc.minutos, janela, hoje]);
+
+  // Escolhe sozinho o dia/horário que faz sentido; respeita a escolha manual enquanto existir
+  useEffect(() => {
+    if (!disp) return;
+    const comVaga = (d) => (disp.dias.find((x) => x.data === d) || { horarios: [] }).horarios;
+    let d = dia;
+    if (!d || !comVaga(d).length || (!diaManual && d !== dataAlvo && comVaga(dataAlvo).length)) d = comVaga(dataAlvo).length ? dataAlvo : (disp.dias.find((x) => x.horarios.length) || {}).data || null;
+    if (d !== dia) setDia(d);
+    const hs = d ? comVaga(d) : [];
+    if (!hora || !hs.includes(hora) || d !== dia) {
+      // check-in: a mais tarde que ainda acaba a tempo; check-out: a primeira depois da saída
+      setHora(hs.length ? (modo === "checkin" && d === dataAlvo ? hs[hs.length - 1] : hs[0]) : null);
+    }
+  }, [disp]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const set = (k) => (v) => setCasa((c) => ({ ...c, [k]: v, minutos: 0 }));
+  const setCama = (k) => (v) => setCasa((c) => ({ ...c, camas: { ...c.camas, [k]: v }, minutos: 0 }));
+  const campo = (k) => ({ value: dados[k], onChange: (e) => setDados((d) => ({ ...d, [k]: e.target.value })), className: `x-in${erros.includes(k) ? " x-erro" : ""}`, id: `f-${k}`, "aria-invalid": erros.includes(k) || undefined });
+  const ir = (n) => { setComecou(true); setPasso(n); setMsg(null); setTimeout(() => ancora.current && ancora.current.scrollIntoView({ behavior: "smooth", block: "start" }), 30); };
+  const fim = hora ? hm(paraMin(hora) + orc.minutos) : null;
+  const prox = disp && disp.proxima;
+  const proxTxt = prox ? `${prox.data === disp.hoje ? T.hoje : prox.data === somarDias(disp.hoje, 1) ? T.amanha : dataLonga(prox.data, lang)}, ${prox.hora}` : null;
+
+  async function marcar() {
+    const e = [];
+    if (dados.nome.trim().length < 2) e.push("nome");
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(dados.email.trim())) e.push("email");
+    if (dados.telefone.replace(/\D/g, "").length < 9) e.push("telefone");
+    if (dados.morada.trim().length < 6) e.push("morada");
+    if (dados.nif && !/^\d{9}$/.test(dados.nif.replace(/\s/g, ""))) e.push("nif");
+    if (!dados.aceite) e.push("aceite");
+    setErros(e);
+    if (e.length) { setMsg({ tipo: "erro", txt: e.length === 1 && e[0] === "aceite" ? T.err_aceite : T.err_campos }); return; }
+    if (!dia || !hora) { ir(3); return; }
+    setAEnviar(true); setMsg(null);
+    try {
+      const r = await fetch("/api/exp/reserva", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lang, modo, casa, concelho, data: dia, inicio: hora, janela,
+          contacto: { nome: dados.nome, email: dados.email, telefone: dados.telefone, empresa: dados.empresa, nif: dados.nif.replace(/\s/g, "") },
+          alojamento: { nome: dados.aloj_nome, morada: dados.morada }, acesso: { tipo: dados.acesso_tipo, detalhe: dados.acesso_det },
+          observacoes: dados.obs, gestor: dados.gestor, pagamento: dados.pagamento, aceite: dados.aceite,
+          teste: router.query.teste === "1", repetir: repetir && repetir.nr, rt: repetir && repetir.rt, c: repetir && repetir.c, t: repetir && repetir.t, do_ical: !!router.query.data,
+        }),
+      });
+      const j = await r.json();
+      if (r.status === 409) { setMsg({ tipo: "erro", txt: T.err_horario }); setDisp(null); setHora(null); ir(3); setCasa((c) => ({ ...c })); return; }
+      if (!r.ok) { setErros(j.campos || []); setMsg({ tipo: "erro", txt: T.err_campos }); return; }
+      try { if (j.cliente) sessionStorage.setItem("mc-cliente", j.cliente); } catch {}
+      if (j.checkout_url) { window.location.href = j.checkout_url; return; }
+      router.push(j.obrigado.replace(/^https?:\/\/[^/]+/, ""));
+    } catch {
+      setMsg({ tipo: "erro", txt: T.err_rede });
+    } finally { setAEnviar(false); }
+  }
+
+  const passos = [T.p_casa, T.p_roupa, T.p_quando, T.p_dados];
+  const quartosTxt = (q) => (q === 0 ? "T0" : `${q}`);
+
+  return (
+    <Casca titulo={lang === "en" ? "Book a short-let turnover clean · Mary Cleans" : "Marcar limpeza de alojamento local · Mary Cleans"} descricao={T.hero_sub}>
+      {/* ---------- topo: a marcação logo à mão ---------- */}
+      <section className="x-wrap" style={{ paddingTop: 28, paddingBottom: 24 }}>
+        <div style={{ display: "grid", gap: 28 }} className="grid-cols-1 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
+          <div>
+            <p className="x-etq">{T.hero_etq}</p>
+            <h1 className="x-h1" style={{ marginTop: 14 }}>{T.hero_t1}<br /><span className="x-grad">{T.hero_t2}</span></h1>
+            <p className="x-sub" style={{ marginTop: 16, maxWidth: 560 }}>{T.hero_sub}</p>
+            <p style={{ marginTop: 18 }}>
+              <span className="x-chip v" style={{ fontSize: 15, padding: "8px 14px" }}>
+                <span className="x-pulso" aria-hidden="true" />{T.prox_disp}: {proxTxt || "…"}
+              </span>
+            </p>
+
+            <div className="x-card" style={{ marginTop: 22 }}>
+              <p className="x-h3">{T.modo_t}</p>
+              <div style={{ display: "grid", gap: 10, marginTop: 12 }} className="grid-cols-1 sm:grid-cols-2" role="radiogroup" aria-label={T.modo_t}>
+                <Opcao ativo={modo === "checkout"} onClick={() => setModo("checkout")} titulo={T.modo_checkout} desc={T.modo_checkout_d} />
+                <Opcao ativo={modo === "checkin"} onClick={() => setModo("checkin")} titulo={T.modo_checkin} desc={T.modo_checkin_d} />
+              </div>
+              <div className={`x-quando ${modo === "checkout" ? "tres" : ""}`}>
+                <div className="x-quando-data">
+                  <label className="x-lbl" htmlFor="f-data">{modo === "checkout" ? T.data_saida : T.data_checkin}</label>
+                  <input id="f-data" type="date" className="x-in" min={hoje} value={dataAlvo} onChange={(e) => { setDataAlvo(e.target.value && e.target.value >= hoje ? e.target.value : hoje); setDiaManual(false); }} />
+                </div>
+                {modo === "checkout" ? (
+                  <>
+                    <div><label className="x-lbl" htmlFor="f-saida">{T.hora_saida}</label><input id="f-saida" type="time" step="900" className="x-in" value={saida} onChange={(e) => setSaida(e.target.value)} /></div>
+                    <div><label className="x-lbl" htmlFor="f-chegada">{T.hora_chegada}</label><input id="f-chegada" type="time" step="900" className="x-in" value={chegada} onChange={(e) => setChegada(e.target.value)} /></div>
+                  </>
+                ) : (
+                  <div><label className="x-lbl" htmlFor="f-checkin">{T.hora_checkin}</label><input id="f-checkin" type="time" step="900" className="x-in" value={checkin} onChange={(e) => setCheckin(e.target.value)} /></div>
+                )}
+              </div>
+              <button type="button" className="x-btn x-largo" style={{ marginTop: 16 }} onClick={() => ir(1)}>
+                {T.comecar} <span aria-hidden="true">→</span>
+              </button>
+              <p className="x-fraco" style={{ marginTop: 10, textAlign: "center" }}>
+                {T.l_limpeza} T1 {lang === "en" ? "from" : "desde"} {euro(PRECOS.casa.minutos_por_quartos["1"] * POR_MIN, lang)} + {T.resumo_iva}
+              </p>
+            </div>
+          </div>
+          <div className="x-flutua" style={{ position: "relative" }}>
+            <Planta3D quartos={casa.quartos} banhos={casa.banhos} varanda={casa.varanda} label={`T${casa.quartos}`} />
+            <div style={{ position: "absolute", left: "6%", top: "8%" }} className="x-chip a">↗ {modo === "checkout" ? `${T.hora_saida} ${saida}` : dataLonga(dataAlvo, lang)}</div>
+            <div style={{ position: "absolute", right: "4%", bottom: "14%" }} className="x-chip">✓ {modo === "checkout" ? (chegada ? `${T.hora_chegada} ${chegada}` : dataLonga(dataAlvo, lang)) : `${T.hora_checkin} ${checkin}`}</div>
+            <div style={{ position: "absolute", left: "10%", bottom: "4%" }} className="x-chip v">{euro(orc.total, lang)} · {duracao(orc.minutos)}</div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- marcação em 4 passos ---------- */}
+      <section className="x-wrap" id="reservar" ref={ancora} style={{ paddingTop: 16, scrollMarginTop: 80 }}>
+        {repetir ? (
+          <div className="x-ok" style={{ marginBottom: 14 }}>↻ {lang === "en" ? "Repeating" : "A repetir"} <b>{repetir.nome}</b> · {T.cl_repetir_d}</div>
+        ) : null}
+        <div style={{ display: "grid", gap: 20 }} className="grid-cols-1 lg:grid-cols-[1fr_380px] lg:items-start">
+          <div className="x-card">
+            <div className="x-passos" aria-hidden="true">{passos.map((p, i) => <span key={p} className={i < passo ? "on" : ""} />)}</div>
+            <nav style={{ display: "flex", gap: 6, marginTop: 12, flexWrap: "wrap" }} aria-label={T.passo}>
+              {passos.map((p, i) => (
+                <button key={p} type="button" className="x-tab" aria-selected={passo === i + 1} aria-current={passo === i + 1 ? "step" : undefined} onClick={() => ir(i + 1)}>
+                  {i + 1}. {p}
+                </button>
+              ))}
+            </nav>
+
+            {passo === 1 && (
+              <div style={{ marginTop: 20, display: "grid", gap: 12 }}>
+                <h2 className="x-h2">{T.p_casa}</h2>
+                <Contador rotulo={T.quartos} valor={casa.quartos} min={0} max={8} onChange={(v) => setCasa((c) => ({ ...c, quartos: v, banhos: Math.max(c.banhos, v >= 3 ? 2 : 1), camas: { ...c.camas, casal: Math.max(1, v) }, minutos: 0 }))} mostra={quartosTxt} />
+                <Contador rotulo={T.banhos} valor={casa.banhos} min={1} max={6} onChange={set("banhos")} />
+                <p className="x-h3" style={{ marginTop: 8 }}>{T.camas_t}</p>
+                <Contador rotulo={T.cama_casal} valor={casa.camas.casal} min={0} max={10} onChange={setCama("casal")} />
+                <Contador rotulo={T.cama_solteiro} valor={casa.camas.solteiro} min={0} max={12} onChange={setCama("solteiro")} />
+                <Contador rotulo={T.cama_sofa} valor={casa.camas.sofa} min={0} max={4} onChange={setCama("sofa")} />
+                <div className="x-grid2" style={{ marginTop: 6 }}>
+                  <div><label className="x-lbl" htmlFor="f-m2">{T.m2}</label><input id="f-m2" className="x-in" inputMode="numeric" placeholder={T.m2_ph} value={casa.m2} onChange={(e) => set("m2")(e.target.value.replace(/\D/g, "").slice(0, 3))} /></div>
+                  <div>
+                    <label className="x-lbl" htmlFor="f-concelho">{T.concelho}</label>
+                    <select id="f-concelho" className="x-in" value={concelho} onChange={(e) => setConcelho(e.target.value)}>
+                      {CONCELHOS.map((c) => <option key={c.slug}>{c.nome}</option>)}
+                      <option value="Outro">{lang === "en" ? "Other" : "Outro"}</option>
+                    </select>
+                  </div>
+                </div>
+                <div style={{ marginTop: 8 }}>
+                  <p className="x-h3">{T.incluido_t}</p>
+                  <ul style={{ marginTop: 8, display: "grid", gap: 6 }}>{T.incluido.map((x) => <li key={x} style={{ color: "var(--sub)" }}><span style={{ color: "var(--verde)" }}>✓</span> {x}</li>)}</ul>
+                </div>
+                <button type="button" className="x-btn" style={{ marginTop: 8 }} onClick={() => ir(2)}>{T.continuar} →</button>
+              </div>
+            )}
+
+            {passo === 2 && (
+              <div style={{ marginTop: 20, display: "grid", gap: 12 }}>
+                <h2 className="x-h2">{T.roupa_t}</h2>
+                <div role="radiogroup" aria-label={T.roupa_t} style={{ display: "grid", gap: 10 }}>
+                  <Opcao ativo={casa.roupa === "fornecida"} onClick={() => set("roupa")("fornecida")} titulo={T.roupa_fornecida} desc={T.roupa_fornecida_d} />
+                  {PRECOS.roupa.lavandaria.ativo && (
+                    <Opcao ativo={casa.roupa === "lavandaria"} onClick={() => set("roupa")("lavandaria")} titulo={T.roupa_lavandaria} desc={T.roupa_lavandaria_d} extra={<span className="x-chip">{euro(PRECOS.roupa.lavandaria.por_jogo, lang)}</span>} />
+                  )}
+                  <Opcao ativo={casa.roupa === "nenhuma"} onClick={() => set("roupa")("nenhuma")} titulo={T.roupa_nenhuma} desc={T.roupa_nenhuma_d} />
+                </div>
+                <p className="x-h3" style={{ marginTop: 8 }}>{T.extras_t}</p>
+                <Opcao role="checkbox" ativo={casa.janelas} onClick={() => set("janelas")(!casa.janelas)} titulo={T.extra_janelas} extra={<span className="x-chip">+{euro(PRECOS.extras.janelas.minutos[String(Math.min(casa.quartos, 4))] * POR_MIN, lang)}</span>} />
+                <Opcao role="checkbox" ativo={casa.varanda} onClick={() => set("varanda")(!casa.varanda)} titulo={T.extra_varanda} extra={<span className="x-chip">+{euro(PRECOS.extras.varanda.minutos * POR_MIN, lang)}</span>} />
+                <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
+                  <button type="button" className="x-btn2" onClick={() => ir(1)}>← {T.voltar}</button>
+                  <button type="button" className="x-btn" style={{ flex: 1 }} onClick={() => ir(3)}>{T.continuar} →</button>
+                </div>
+              </div>
+            )}
+
+            {passo === 3 && (
+              <div style={{ marginTop: 20, display: "grid", gap: 16 }}>
+                <h2 className="x-h2">{T.p_quando}</h2>
+                <div className="x-cont" style={{ flexWrap: "wrap" }}>
+                  <span>
+                    <span style={{ fontWeight: 700, display: "block" }}>{T.tempo_t}: {duracao(orc.minutos)}</span>
+                    <span className="x-fraco">{T.tempo_calc}</span>
+                  </span>
+                  <span style={{ display: "flex", gap: 8 }}>
+                    <button type="button" aria-label={T.tempo_menos} disabled={orc.minutos <= orc.minimoMin} onClick={() => setCasa((c) => ({ ...c, minutos: orc.minutos - 15 }))}>−</button>
+                    <button type="button" aria-label={T.tempo_mais} onClick={() => setCasa((c) => ({ ...c, minutos: orc.minutos + 15 }))}>+</button>
+                  </span>
+                </div>
+                {orc.minutos < orc.estimado ? <p className="x-aviso">{T.tempo_aviso}</p> : null}
+                <div>
+                  <p className="x-h3">{T.calendario_t}</p>
+                  {janela.chegada ? <p className="x-fraco" style={{ marginTop: 4 }}>{T.janela_info}</p> : null}
+                  <div className="x-dias" style={{ marginTop: 10 }}>
+                    {disp ? (() => {
+                      // começa na semana do primeiro dia com vaga (sem linhas só com dias fechados); semana começa à segunda
+                      const i0 = Math.max(0, disp.dias.findIndex((x) => x.horarios.length));
+                      const dow0 = (new Date(disp.dias[i0].data + "T12:00:00Z").getUTCDay() + 6) % 7;
+                      const ini = Math.max(0, i0 - dow0);
+                      const vazios = (new Date(disp.dias[ini].data + "T12:00:00Z").getUTCDay() + 6) % 7;
+                      return [
+                        ...Array.from({ length: vazios }, (_, i) => <span key={`v${i}`} />),
+                        ...disp.dias.slice(ini).map((d) => {
+                          const dt = new Date(d.data + "T12:00:00Z");
+                          return (
+                            <button key={d.data} type="button" className={`x-dia${d.data === janela.dia ? " x-janela" : ""}`} disabled={!d.horarios.length} aria-pressed={dia === d.data}
+                              aria-label={`${dataLonga(d.data, lang)}${d.horarios.length ? "" : " —"}`} onClick={() => { setDia(d.data); setDiaManual(true); setHora(modo === "checkin" && d.data === dataAlvo ? d.horarios[d.horarios.length - 1] : d.horarios[0]); }}>
+                              <small>{T.dias_semana[dt.getUTCDay()]}</small><b>{dt.getUTCDate()}</b><i />
+                            </button>
+                          );
+                        }),
+                      ];
+                    })() : <p className="x-fraco">…</p>}
+                  </div>
+                </div>
+                {dia ? (
+                  <div>
+                    <p className="x-h3">{T.horario_t} · <span style={{ color: "var(--sub)", fontWeight: 600 }}>{dataLonga(dia, lang)}</span></p>
+                    <div className="x-horas" style={{ marginTop: 10 }}>
+                      {((disp && disp.dias.find((x) => x.data === dia)) || { horarios: [] }).horarios.map((h) => (
+                        <button key={h} type="button" className="x-hora" aria-pressed={hora === h} onClick={() => setHora(h)}>
+                          {h}<small>{T.fim_previsto} {hm(paraMin(h) + orc.minutos)}</small>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : disp ? <p className="x-aviso">{T.sem_horarios}</p> : null}
+                {repetir ? (
+                  <button type="button" className="x-btn" onClick={() => ir(4)} disabled={!hora}>{T.continuar} →</button>
+                ) : (
+                  <div style={{ display: "flex", gap: 10 }}>
+                    <button type="button" className="x-btn2" onClick={() => ir(2)}>← {T.voltar}</button>
+                    <button type="button" className="x-btn" style={{ flex: 1 }} onClick={() => ir(4)} disabled={!hora}>{T.continuar} →</button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {passo === 4 && (
+              <form style={{ marginTop: 20, display: "grid", gap: 14 }} onSubmit={(e) => { e.preventDefault(); marcar(); }} noValidate>
+                <h2 className="x-h2">{T.p_dados}</h2>
+                <div className="x-grid2">
+                  <div><label className="x-lbl" htmlFor="f-nome">{T.nome}</label><input autoComplete="name" {...campo("nome")} /></div>
+                  <div><label className="x-lbl" htmlFor="f-telefone">{T.telefone}</label><input type="tel" autoComplete="tel" placeholder="+351 9xx xxx xxx" {...campo("telefone")} /></div>
+                  <div><label className="x-lbl" htmlFor="f-email">{T.email}</label><input type="email" autoComplete="email" {...campo("email")} /></div>
+                  <div><label className="x-lbl" htmlFor="f-empresa">{T.empresa}</label><input autoComplete="organization" {...campo("empresa")} /></div>
+                  <div><label className="x-lbl" htmlFor="f-aloj_nome">{T.aloj_nome}</label><input placeholder={T.aloj_nome_ph} {...campo("aloj_nome")} /></div>
+                  <div><label className="x-lbl" htmlFor="f-nif">{T.nif}</label><input inputMode="numeric" {...campo("nif")} /></div>
+                </div>
+                <div><label className="x-lbl" htmlFor="f-morada">{T.morada}</label><input autoComplete="street-address" placeholder={T.morada_ph} {...campo("morada")} /></div>
+                <div>
+                  <p className="x-lbl">{T.acesso_t}</p>
+                  <div role="radiogroup" aria-label={T.acesso_t} style={{ display: "grid", gap: 8 }} className="grid-cols-1 sm:grid-cols-2">
+                    {["codigo", "caixa", "mao", "depois"].map((k) => (
+                      <Opcao key={k} ativo={dados.acesso_tipo === k} onClick={() => setDados((d) => ({ ...d, acesso_tipo: k }))} titulo={T[`acesso_${k}`]} />
+                    ))}
+                  </div>
+                  {dados.acesso_tipo !== "depois" ? (
+                    <div style={{ marginTop: 10 }}>
+                      <label className="x-lbl" htmlFor="f-acesso_det">{T.acesso_det}</label>
+                      <input placeholder={repetir && !dados.acesso_det ? (lang === "en" ? "Same as last time (leave empty)" : "Igual à última vez (deixe vazio)") : T.acesso_det_ph} {...campo("acesso_det")} />
+                    </div>
+                  ) : null}
+                </div>
+                <div><label className="x-lbl" htmlFor="f-obs">{T.obs}</label><textarea rows={2} placeholder={T.obs_ph} {...campo("obs")} /></div>
+                <Opcao role="checkbox" ativo={dados.gestor} onClick={() => setDados((d) => ({ ...d, gestor: !d.gestor }))} titulo={T.gestor} desc={T.gestor_d} />
+                <div>
+                  <p className="x-lbl">{T.pagamento_t}</p>
+                  <div role="radiogroup" aria-label={T.pagamento_t} style={{ display: "grid", gap: 8 }}>
+                    <Opcao ativo={dados.pagamento === "depois"} onClick={() => setDados((d) => ({ ...d, pagamento: "depois" }))} titulo={T.pag_depois} desc={T.pag_depois_d} />
+                    <Opcao ativo={dados.pagamento === "online"} disabled={!(disp && disp.online)} onClick={() => setDados((d) => ({ ...d, pagamento: "online" }))} titulo={T.pag_online} desc={T.pag_online_d}
+                      extra={disp && disp.online ? null : <span className="x-chip a">{T.pag_breve}</span>} />
+                  </div>
+                </div>
+                <label style={{ display: "flex", gap: 10, alignItems: "flex-start", cursor: "pointer" }} className={erros.includes("aceite") ? "x-erro-msg" : ""}>
+                  <input type="checkbox" checked={dados.aceite} onChange={(e) => setDados((d) => ({ ...d, aceite: e.target.checked }))} style={{ width: 22, height: 22, marginTop: 2, accentColor: "#51c7f4" }} />
+                  <span><Link href="/privacidade" style={{ textDecoration: "underline" }} target="_blank">{T.aceite}</Link></span>
+                </label>
+                {msg ? <p className={msg.tipo === "erro" ? "x-erro-msg" : "x-ok"} role="alert">{msg.txt}</p> : null}
+                <div style={{ display: "flex", gap: 10 }}>
+                  <button type="button" className="x-btn2" onClick={() => ir(3)}>← {T.voltar}</button>
+                  <button type="submit" className="x-btn" style={{ flex: 1 }} disabled={aEnviar}>
+                    {aEnviar ? T.reservando : `${dados.pagamento === "online" ? T.pagar_marcar : T.reservar} · ${euro(orc.total, lang)}`}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+
+          <aside className="x-card hidden lg:block" style={{ position: "sticky", top: 88 }}>
+            <p className="x-etq">{T.resumo_t}</p>
+            <div style={{ marginTop: 10 }}><Resumo orc={orc} lang={lang} data={dia} inicio={hora} fim={fim} /></div>
+          </aside>
+        </div>
+      </section>
+
+      {/* ---------- como funciona + vídeo ---------- */}
+      <section className="x-wrap" style={{ paddingTop: 64 }}>
+        <div style={{ display: "grid", gap: 24 }} className="grid-cols-1 lg:grid-cols-[1fr_340px] lg:items-center">
+          <div>
+            <p className="x-etq">{T.como_t}</p>
+            <div style={{ display: "grid", gap: 14, marginTop: 16 }} className="grid-cols-1 md:grid-cols-3">
+              {T.como.map(([a, b], i) => (
+                <div key={a} className="x-card">
+                  <span className="x-chip" style={{ fontSize: 16 }}>{i + 1}</span>
+                  <p className="x-h3" style={{ marginTop: 14 }}>{a}</p>
+                  <p className="x-sub" style={{ marginTop: 6, fontSize: "1rem" }}>{b}</p>
+                </div>
+              ))}
+            </div>
+            <div className="x-card" style={{ marginTop: 16, display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ maxWidth: 560 }}>
+                <p className="x-h3">{T.outros_t}</p>
+                <p className="x-sub" style={{ marginTop: 6, fontSize: "1rem" }}>{T.outros_d}</p>
+              </div>
+              <Link href="/contacto" className="x-btn2">{T.outros_cta} →</Link>
+            </div>
+          </div>
+          <VideoSlot qual="hero" lang={lang} titulo={T.video_t} breve={T.video_breve} />
+        </div>
+      </section>
+
+      {/* barra do preço no telemóvel */}
+      <div className="x-barra">
+        <div>
+          <div style={{ fontWeight: 800, fontSize: 22 }}>{euro(orc.total, lang)}</div>
+          <div className="x-fraco" style={{ fontSize: 13 }}>{duracao(orc.minutos)} · {dia && hora ? `${dataLonga(dia, lang)} ${hora}` : T.resumo_t}</div>
+        </div>
+        <button type="button" className="x-btn" style={{ minHeight: 48 }} disabled={aEnviar || (passo === 3 && !hora)} onClick={() => (!comecou ? ir(passo) : passo < 4 ? ir(passo + 1) : marcar())}>
+          {!comecou ? T.continuar : passo < 4 ? T.continuar : T.reservar}
+        </button>
+      </div>
+    </Casca>
+  );
+}
