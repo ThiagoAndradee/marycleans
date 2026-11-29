@@ -107,7 +107,7 @@
 .exp .x-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.01em; text-decoration: none; }
 .exp .x-logo img { width: 40px; height: 40px; border-radius: 12px; background: #fff; padding: 2px; border: 1px solid var(--linha); }
 .exp .x-logo small { display: block; font-weight: 500; color: var(--fraco); font-size: 12px; }
-.exp .x-logo img.x-logo-icone { width: 42px; height: 42px; flex: none; padding: 0; border: 0; background: none; border-radius: 22%; }
+.exp .x-logo img.x-logo-icone { width: 50px; height: 50px; flex: none; padding: 0; border: 0; background: none; border-radius: 0; object-fit: contain; }
 .exp .x-logo .x-logo-by { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 13px; margin-top: 2px; }
 .exp .x-pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--linha2); background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; text-decoration: none; }
 .exp .x-pill:hover { border-color: var(--azul); }

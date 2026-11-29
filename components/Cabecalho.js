@@ -19,7 +19,7 @@ export default function Cabecalho() {
     <header className="sticky top-0 z-30 border-b border-white/10 bg-marca-950/90 text-white backdrop-blur-md">
       <div className="secao flex h-20 items-center justify-between gap-6">
         <Link href="/" className="flex shrink-0 items-center" aria-label={EMPRESA.marca}>
-          <Marca tom="escuro" icone="h-11 w-11" />
+          <Marca tom="escuro" icone="h-14 w-14" />
         </Link>
 
         <nav className="hidden min-w-0 items-center gap-5 xl:flex" aria-label="Principal">

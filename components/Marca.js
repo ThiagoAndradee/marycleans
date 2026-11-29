@@ -2,21 +2,21 @@
 // Proposta e alternativas: Documentos/MaryCleans/estrategia/2026-11-29_cleanmyhostel/.
 
 export function IconeMarca({ className = "h-10 w-10" }) {
-  // Ícone 3D (29/11/2026): placa de porta numa maçaneta, gerada no Higgsfield (opção A).
-  // Alternativa B (porta entreaberta) e prancha: Documentos/MaryCleans/estrategia/2026-11-29_cleanmyhostel/.
+  // Símbolo 3D escolhido pelo Thiago (29/11/2026): placa de porta na maçaneta (variação B do
+  // Higgsfield), sem fundo, PNG transparente. Prancha: Documentos/MaryCleans/estrategia/2026-11-29_cleanmyhostel/.
   return (
     <img
       src="/marca/icone-3d.png"
       alt=""
       width="256"
       height="256"
-      className={`${className} shrink-0 rounded-[22%] shadow-[0_6px_14px_-6px_rgba(15,39,51,0.35)]`}
+      className={`${className} shrink-0 object-contain`}
     />
   );
 }
 
 // tom="claro": fundo claro (texto escuro). tom="escuro": cabeçalho azul-escuro (texto branco).
-export default function Marca({ tom = "claro", className = "", icone = "h-10 w-10" }) {
+export default function Marca({ tom = "claro", className = "", icone = "h-12 w-12" }) {
   const escuro = tom === "escuro";
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
