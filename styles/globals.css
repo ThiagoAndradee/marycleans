@@ -243,3 +243,13 @@
 .exp .x-seg { display: inline-flex; border: 1px solid var(--linha2); border-radius: 12px; overflow: hidden; }
 .exp .x-seg button { padding: 10px 14px; border: 0; background: #fff; color: var(--sub); font-weight: 700; cursor: pointer; }
 .exp .x-seg button[aria-pressed=true] { background: var(--azul-f); color: var(--azul-t); }
+/* Selo de legado: em ecrãs largos fica na margem à esquerda, no canto inferior do bloco do topo, à altura do início do formulário,
+   a tocar ligeiramente a borda do cartão; em ecrãs estreitos fica logo acima do cartão, alinhado à esquerda. */
+.exp .x-com-selo { position: relative; }
+.exp .x-com-selo .x-selo { display: block; width: 120px; height: auto; margin: 0 0 -14px -4px; position: relative; z-index: 2; filter: drop-shadow(0 10px 18px rgba(15,39,51,.25)); }
+@media (min-width: 1280px) {
+  .exp .x-com-selo .x-selo { position: absolute; z-index: 2; margin: 0; width: clamp(112px, calc((100vw - 1124px) / 2), 164px); left: calc(-1 * min(calc((100vw - 1124px) / 2 - 2px), 142px)); top: -34px; }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .exp .x-com-selo .x-selo { top: -8px; }
+}

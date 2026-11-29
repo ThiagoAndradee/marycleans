@@ -9,6 +9,7 @@ import Resumo from "../../components/exp/Resumo";
 import VideoSlot from "../../components/exp/VideoSlot";
 import Telefone from "../../components/exp/Telefone";
 import Zona, { OUTRA } from "../../components/exp/Zona";
+import SeloLegado, { MOSTRAR_LEGADO } from "../../components/exp/Selos";
 import { t, dataLonga, descrever, descreverExtras } from "../../lib/exp/textos";
 import { orcamento, agoraLisboa, somarDias, euro, duracao, paraMin, hm, PRECOS, extrasDe, normalizarCasa } from "../../lib/exp/calculo";
 import { e164Ok } from "../../lib/exp/paises";
@@ -70,6 +71,7 @@ export default function Reservar() {
   const [aEnviar, setAEnviar] = useState(false);
   const [repetir, setRepetir] = useState(null); // {nr, rt?, c?, t?, nome}
   const [comecou, setComecou] = useState(false);
+  const [erroZona, setErroZona] = useState(false);
   const ancora = useRef(null);
 
   // Repetir um pedido (área de cliente ou página do pedido) e saídas lidas do calendário de reservas
@@ -134,6 +136,12 @@ export default function Reservar() {
   const set = (k) => (v) => setCasa((c) => ({ ...c, [k]: v, minutos: 0 }));
   const setCama = (k) => (v) => setCasa((c) => ({ ...c, camas: { ...c.camas, [k]: v }, minutos: 0 }));
   const campo = (k) => ({ value: dados[k], onChange: (e) => setDados((d) => ({ ...d, [k]: e.target.value })), className: `x-in${erros.includes(k) ? " x-erro" : ""}`, id: `f-${k}`, "aria-invalid": erros.includes(k) || undefined });
+  // O primeiro passo pede a zona: o preço já sai com a deslocação.
+  const comecar = () => {
+    if (!local) { setErroZona(true); const el = document.getElementById("f-zona"); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus(); } return; }
+    if (local === OUTRA) return;
+    ir(1);
+  };
   const ir = (n) => { setComecou(true); setPasso(n); setMsg(null); setTimeout(() => ancora.current && ancora.current.scrollIntoView({ behavior: "smooth", block: "start" }), 30); };
   const fim = hora ? hm(paraMin(hora) + orc.minutos) : null;
   const prox = disp && disp.proxima;
@@ -148,7 +156,11 @@ export default function Reservar() {
     const resto = lista.filter((k) => !so.includes(k)).map(nomeCampo);
     setMsg({ tipo: "erro", txt: [...so.map(nomeCampo), resto.length ? `${T.err_campos} ${resto.join(", ")}.` : ""].filter(Boolean).join(" ") });
   };
-  const mostrarErrosEIr = (lista) => { if (lista.includes("zona") || lista.includes("itens")) ir(1); setTimeout(() => mostrarErros(lista), 0); };
+  const mostrarErrosEIr = (lista) => {
+    if (lista.includes("zona")) { setErroZona(true); const el = document.getElementById("f-zona"); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    else if (lista.includes("itens")) ir(1);
+    setTimeout(() => mostrarErros(lista), 0);
+  };
 
   async function marcar() {
     const e = [];
@@ -195,20 +207,40 @@ export default function Reservar() {
     <Casca titulo={lang === "en" ? "Book a short-let turnover clean · Mary Cleans" : "Marcar limpeza de alojamento local · Mary Cleans"} descricao={T.hero_sub}>
       {/* ---------- topo: a marcação logo à mão ---------- */}
       <section className="x-wrap" style={{ paddingTop: 28, paddingBottom: 24 }}>
-        <div style={{ display: "grid", gap: 28 }} className="grid-cols-1 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
-          <div>
+        {/* bloco do topo em largura toda; por baixo, formulário e foto + orçamento a começar na mesma linha */}
+        <div>
             <p className="x-etq">{T.hero_etq}</p>
-            <h1 className="x-h1" style={{ marginTop: 14 }}>{T.hero_t1}<br /><span className="x-grad">{T.hero_t2}</span></h1>
-            <p className="x-sub" style={{ marginTop: 16, maxWidth: 560 }}>{T.hero_sub}</p>
+            <h1 className="x-h1" style={{ marginTop: 14, fontSize: "clamp(2rem, 4.2vw, 3.4rem)", maxWidth: 1100 }}>{T.hero_t1}<br /><span className="x-grad">{T.hero_t2}</span></h1>
+            <p className="x-fraco" style={{ marginTop: 10, fontWeight: 600 }}>📍 {T.hero_area}</p>
+            <p className="x-sub" style={{ marginTop: 16, maxWidth: 720 }}>{T.hero_sub}</p>
             <p style={{ marginTop: 18 }}>
               <span className="x-chip v" style={{ fontSize: 15, padding: "8px 14px" }}>
                 <span className="x-pulso" aria-hidden="true" />{T.prox_disp}: {proxTxt || "…"}
               </span>
             </p>
-
-            <div className="x-card" style={{ marginTop: 22 }}>
+        </div>
+        <div style={{ display: "grid", gap: 28, marginTop: 26 }} className="grid-cols-1 lg:grid-cols-[1.05fr_.95fr] lg:items-start">
+          <div>
+            <div className="x-com-selo">
+            {MOSTRAR_LEGADO ? <SeloLegado lang={lang} /> : null}
+            <div className="x-card">
               <p className="x-h3">{T.modo_t}</p>
-              <div style={{ display: "grid", gap: 10, marginTop: 12 }} className="grid-cols-1 sm:grid-cols-2" role="radiogroup" aria-label={T.modo_t}>
+              <div style={{ marginTop: 12 }}>
+                <label className="x-lbl" htmlFor="f-zona">{T.concelho}</label>
+                <Zona valor={local} onChange={(v) => { setLocal(v); if (v) setErroZona(false); }} lang={lang} erro={erroZona || erros.includes("zona")} />
+                {erroZona && !local ? <p className="x-erro-msg" role="alert" style={{ marginTop: 8 }}>{T.err_zona}</p> : null}
+                {orc.local ? <p className="x-fraco" style={{ marginTop: 6 }}>{orc.linhas.find((l) => l.k === "deslocacao") ? `${T.l_deslocacao} ${orc.local.concelho === "Setúbal" ? "Azeitão" : orc.local.concelho}: ${euro(orc.linhas.find((l) => l.k === "deslocacao").v, lang)}` : T.deslocacao_incl}</p> : null}
+                {foraZona ? (
+                  <div className="x-aviso" style={{ marginTop: 8 }}>
+                    {T.zona_outra_d}
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+                      <a href="/contacto" className="x-btn2">{T.outros_cta} →</a>
+                      <a className="x-btn2" href={WHATSAPP(lang === "en" ? "Hello, I'd like a quote for a cleaning outside Lisbon." : "Olá, queria um orçamento para uma limpeza fora de Lisboa.")} target="_blank" rel="noreferrer">WhatsApp</a>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+              <div style={{ display: "grid", gap: 10, marginTop: 14 }} className="grid-cols-1 sm:grid-cols-2" role="radiogroup" aria-label={T.modo_t}>
                 <Opcao ativo={modo === "checkout"} onClick={() => setModo("checkout")} titulo={T.modo_checkout} desc={T.modo_checkout_d} />
                 <Opcao ativo={modo === "checkin"} onClick={() => setModo("checkin")} titulo={T.modo_checkin} desc={T.modo_checkin_d} />
               </div>
@@ -226,17 +258,20 @@ export default function Reservar() {
                   <div><label className="x-lbl" htmlFor="f-checkin">{T.hora_checkin}</label><input id="f-checkin" type="time" step="900" className="x-in" value={checkin} onChange={(e) => setCheckin(e.target.value)} /></div>
                 )}
               </div>
-              <button type="button" className="x-btn x-largo" style={{ marginTop: 16 }} onClick={() => ir(1)}>
+              <button type="button" className="x-btn x-largo" style={{ marginTop: 16 }} disabled={foraZona} onClick={comecar}>
                 {T.comecar} <span aria-hidden="true">→</span>
               </button>
               <p className="x-fraco" style={{ marginTop: 10, textAlign: "center" }}>
                 {T.l_limpeza} T1 {lang === "en" ? "from" : "desde"} {euro(orcamento({ casa: CASA0 }).semIva, lang)} + {T.resumo_iva}
               </p>
             </div>
+            </div>
           </div>
           {/* lado direito: casa arrumada (foto real do site) + resumo que muda com as respostas */}
-          <div className="x-card hidden lg:block" style={{ padding: 14 }}>
-            <img src="/media/depois.jpg" alt={lang === "en" ? "Living room of a short-let flat, tidy and ready for the next guest" : "Sala de um alojamento local arrumada e pronta para o próximo hóspede"} className="x-foto" />
+          <div className="x-card hidden lg:block" style={{ padding: 14, position: "sticky", top: 88 }}>
+            <div>
+              <img src="/media/depois.jpg" alt={lang === "en" ? "Living room of a short-let flat, tidy and ready for the next guest" : "Sala de um alojamento local arrumada e pronta para o próximo hóspede"} className="x-foto" />
+            </div>
             <div style={{ padding: "16px 8px 6px" }}>
               <p className="x-etq">{T.resumo_t}</p>
               <dl style={{ marginTop: 8, display: "grid", gap: 2 }}>
@@ -288,14 +323,6 @@ export default function Reservar() {
                   <Contador key={k} rotulo={rot} valor={casa.camas[k]} min={0} max={k === "sofa" ? 4 : 12} onChange={setCama(k)}
                     sub={casa.camas[k] ? `${casa.camas[k]} × ${euro(CAMA(k), lang)} = ${euro(casa.camas[k] * CAMA(k), lang)}` : `${euro(CAMA(k), lang)} ${T.cada_un}`} />
                 ))}
-                <div style={{ marginTop: 6 }}>
-                  <label className="x-lbl" htmlFor="f-zona">{T.concelho}</label>
-                  <Zona valor={local} onChange={setLocal} lang={lang} erro={erros.includes("zona")} />
-                </div>
-                {orc.local ? <p className="x-fraco">{orc.linhas.find((l) => l.k === "deslocacao") ? `${T.l_deslocacao} ${orc.local.concelho === "Setúbal" ? "Azeitão" : orc.local.concelho}: ${euro(orc.linhas.find((l) => l.k === "deslocacao").v, lang)}` : T.deslocacao_incl}</p> : null}
-                {foraZona ? (
-                  <div className="x-aviso">{T.zona_outra_d} <a href="/contacto" style={{ fontWeight: 700, textDecoration: "underline" }}>{T.outros_cta}</a> · <a href={WHATSAPP(lang === "en" ? "Hello, I'd like a quote for a cleaning outside Lisbon." : "Olá, queria um orçamento para uma limpeza fora de Lisboa.")} target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>WhatsApp</a></div>
-                ) : null}
                 <div style={{ marginTop: 8 }} className="x-grid2">
                   <div>
                     <p className="x-h3">{T.incluido_t}</p>
@@ -507,7 +534,7 @@ export default function Reservar() {
           <div style={{ fontWeight: 800, fontSize: 22 }}>{euro(orc.total, lang)}</div>
           <div className="x-fraco" style={{ fontSize: 13 }}>{duracao(orc.minutos)} · {dia && hora ? `${dataLonga(dia, lang)} ${hora}` : T.resumo_t}</div>
         </div>
-        <button type="button" className="x-btn" style={{ minHeight: 48 }} disabled={aEnviar || (comecou && orc.vazio) || (comecou && passo === 1 && foraZona) || (passo === 3 && !hora)} onClick={() => (!comecou ? ir(passo) : passo < 4 ? ir(passo + 1) : marcar())}>
+        <button type="button" className="x-btn" style={{ minHeight: 48 }} disabled={aEnviar || foraZona || (comecou && orc.vazio) || (passo === 3 && !hora)} onClick={() => (!comecou ? comecar() : passo < 4 ? ir(passo + 1) : marcar())}>
           {!comecou ? T.continuar : passo < 4 ? T.continuar : T.reservar}
         </button>
       </div>
