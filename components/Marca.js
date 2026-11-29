@@ -4,15 +4,14 @@
 // Proposta e alternativas: Documentos/MaryCleans/estrategia/2026-11-29_cleanmyhostel/.
 
 export function IconeMarca({ className = "h-10 w-10", fundo = "#2b8eb4", brilho = "#ffffff" }) {
+  // Versão final (29/11/2026), a partir da geração no Higgsfield e redesenhada em vetor.
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">
-      <rect x="15" y="3" width="34" height="58" rx="9" fill={fundo} />
-      <circle cx="32" cy="15.5" r="6" fill={brilho} />
-      <path d="M32 13.3h17v4.4H32Z" fill={brilho} />
-      <path
-        d="M32 28.5c1.2 8.6 4.4 11.8 13 13-8.6 1.2-11.8 4.4-13 13-1.2-8.6-4.4-11.8-13-13 8.6-1.2 11.8-4.4 13-13Z"
-        fill={brilho}
-      />
+      <path d="M19 16A13 13 0 0 1 45 16V54A7 7 0 0 1 38 61H26A7 7 0 0 1 19 54Z" fill={fundo} />
+      <circle cx="32" cy="15.8" r="6" fill={brilho} />
+      <path d="M32 13.6H45.2V15.8H32Z" fill={brilho} />
+      <path d="M32 29.4Q34.7 37.9 40.9 40.6Q34.7 43.3 32 51.8Q29.3 43.3 23.1 40.6Q29.3 37.9 32 29.4Z" fill={brilho} />
+      <path d="M37.9 44.4Q38.65 47.05 40.9 47.8Q38.65 48.55 37.9 51.2Q37.15 48.55 34.9 47.8Q37.15 47.05 37.9 44.4Z" fill={brilho} />
     </svg>
   );
 }
