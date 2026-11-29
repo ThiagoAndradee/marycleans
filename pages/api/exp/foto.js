@@ -2,8 +2,10 @@
 import store from "../../../lib/exp/store";
 import * as Pd from "../../../lib/exp/pedidos";
 import { adminOk } from "../../../lib/exp/api";
+import { cortarSeExcedeu } from "../../../lib/exp/seguranca";
 
 export default async function handler(req, res) {
+  if (await cortarSeExcedeu(req, res, "leitura", "foto")) return;
   const { nr, t } = req.query;
   const i = parseInt(req.query.i, 10);
   const p = await Pd.carregar(nr);

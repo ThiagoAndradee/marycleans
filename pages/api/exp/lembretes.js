@@ -2,6 +2,7 @@
 // - véspera da limpeza: lembrete ao cliente (e pedido de acesso, se ainda faltar)
 // - limpeza feita há mais de 2 horas: pedido de avaliação (uma vez)
 // Autorização: Bearer CRON_SECRET (a Vercel manda sozinha) ou Bearer MC_ADMIN_SECRET.
+import crypto from "crypto";
 import store from "../../../lib/exp/store";
 import * as Pd from "../../../lib/exp/pedidos";
 import * as M from "../../../lib/exp/mail";
@@ -10,7 +11,9 @@ import { enviarJSON, adminOk } from "../../../lib/exp/api";
 
 function cronOk(req) {
   const s = process.env.CRON_SECRET;
-  return !!s && String(req.headers.authorization || "") === `Bearer ${s}`;
+  if (!s) return false;
+  const a = Buffer.from(String(req.headers.authorization || "")), b = Buffer.from(`Bearer ${s}`);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 const jaMandou = (p, tipo) => (p.mails || []).some((m) => m.tipo === tipo);
 

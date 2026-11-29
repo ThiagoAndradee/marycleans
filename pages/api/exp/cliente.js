@@ -3,6 +3,7 @@
 // POST { acao: "ical", alojamento, url } -> guarda o link do calendário e devolve as próximas saídas de hóspedes
 import * as Pd from "../../../lib/exp/pedidos";
 import { enviarJSON, icalPermitido, saidasDoIcal } from "../../../lib/exp/api";
+import { cortarSeExcedeu } from "../../../lib/exp/seguranca";
 import { agoraLisboa } from "../../../lib/exp/calculo";
 
 async function lerIcal(url) {
@@ -14,6 +15,7 @@ async function lerIcal(url) {
 }
 
 export default async function handler(req, res) {
+  if (await cortarSeExcedeu(req, res, req.method === "POST" ? "escrita" : "leitura", "cliente")) return;
   const cl = await Pd.carregarCliente(req.query.c, req.query.t);
   if (!cl) return enviarJSON(res, 404, { erro: "cliente" });
 

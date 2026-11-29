@@ -13,11 +13,18 @@ import * as Pd from "../../../lib/exp/pedidos";
 import * as M from "../../../lib/exp/mail";
 import * as Pg from "../../../lib/exp/pagamento";
 import { enviarJSON, adminOk, txt } from "../../../lib/exp/api";
+import { excedido, limitar, falha, alertas, ALERTA_POR_HORA, LIMITE_TIPO, turnstileLigado } from "../../../lib/exp/seguranca";
 
 export const config = { api: { bodyParser: { sizeLimit: "6mb" } } };
 
 export default async function handler(req, res) {
-  if (!adminOk(req)) return enviarJSON(res, 401, { erro: "token" });
+  // Muitas tentativas erradas do mesmo IP: bloqueado 15 min, mesmo com a chave certa. Resposta sempre genérica.
+  if (await excedido(req, "admin_falha")) return enviarJSON(res, 429, { erro: "limite" });
+  if (!adminOk(req)) {
+    await limitar(req, "admin_falha");
+    await falha(req, "admin", "admin");
+    return enviarJSON(res, 401, { erro: "token" });
+  }
   const q = req.query;
   const base = Pd.base(req);
 
@@ -28,7 +35,8 @@ export default async function handler(req, res) {
       return p ? enviarJSON(res, 200, { ...p, link: Pd.linkPedido(base, p) }) : enviarJSON(res, 404, { erro: "pedido" });
     }
     if (q.was === "disp") return enviarJSON(res, 200, await Pd.disponibilidade());
-    if (q.was === "config") return enviarJSON(res, 200, { email: !!process.env.RESEND_API_KEY, pagamento_online: Pg.online(), armazenamento: store.tipo, interno: !!process.env.MC_MAIL_INTERNO, google: !!process.env.MC_GOOGLE_REVIEW_URL });
+    if (q.was === "alertas") return enviarJSON(res, 200, { alertas: await alertas(), limite_por_hora: ALERTA_POR_HORA, contador: LIMITE_TIPO, turnstile: turnstileLigado() });
+    if (q.was === "config") return enviarJSON(res, 200, { email: !!process.env.RESEND_API_KEY, pagamento_online: Pg.online(), armazenamento: store.tipo, interno: !!process.env.MC_MAIL_INTERNO, google: !!process.env.MC_GOOGLE_REVIEW_URL, turnstile: turnstileLigado(), contador: LIMITE_TIPO });
     return enviarJSON(res, 400, { erro: "was" });
   }
   if (req.method !== "POST") return enviarJSON(res, 405, { erro: "metodo" });

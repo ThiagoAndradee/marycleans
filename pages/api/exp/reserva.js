@@ -7,12 +7,16 @@ import * as Pd from "../../../lib/exp/pedidos";
 import * as M from "../../../lib/exp/mail";
 import * as Pg from "../../../lib/exp/pagamento";
 import { enviarJSON, emailOk, txt } from "../../../lib/exp/api";
+import { cortarSeExcedeu, antiSpam, responderSpam } from "../../../lib/exp/seguranca";
 
 const ACESSOS = ["codigo", "caixa", "mao", "depois"];
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return enviarJSON(res, 405, { erro: "metodo" });
+  if (await cortarSeExcedeu(req, res, "escrita", "reserva")) return;
   const d = req.body || {};
+  const spam = await antiSpam(req, d, "reserva");
+  if (!spam.ok) return responderSpam(res, spam);
   const lang = d.lang === "en" ? "en" : "pt";
   const agora = agoraLisboa();
 

@@ -11,6 +11,7 @@ import {
 } from "../lib/negocio";
 import { PROMO, promoAtiva } from "../lib/promo";
 import { PromoNota, usePromo } from "./PromoFaixa";
+import AntiSpam, { useAntiSpam } from "./AntiSpam";
 
 const CAMPOS_VAZIOS = {
   nome: "",
@@ -48,6 +49,7 @@ function resumoTexto(d) {
 export default function FormOrcamento({ servicoInicial, compacto = false }) {
   const router = useRouter();
   const promo = usePromo();
+  const anti = useAntiSpam();
   const [dados, setDados] = useState({
     ...CAMPOS_VAZIOS,
     servico: servicoInicial || "",
@@ -88,9 +90,12 @@ export default function FormOrcamento({ servicoInicial, compacto = false }) {
       const resposta = await fetch("/api/orcamento", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...dados, promo: promoAtiva() ? PROMO.codigo : "" }),
+        body: JSON.stringify({ ...dados, ...(await anti.campos()), promo: promoAtiva() ? PROMO.codigo : "" }),
       });
-      const corpo = await resposta.json();
+      const corpo = await resposta.json().catch(() => ({}));
+      anti.reset();
+      if (resposta.status === 429) throw new Error("Muitos pedidos seguidos a partir desta ligação. Tente daqui a alguns minutos.");
+      if (resposta.status === 403) throw new Error("Não conseguimos confirmar o envio. Tente de novo.");
       if (!resposta.ok) throw new Error(corpo.erro || "Não foi possível enviar o pedido.");
       if (corpo.viaWhatsApp) {
         window.open(WHATSAPP(resumoTexto({ ...dados, promo: promoAtiva() ? PROMO.codigo : "" })), "_blank", "noopener");
@@ -284,6 +289,7 @@ export default function FormOrcamento({ servicoInicial, compacto = false }) {
 
       {promo ? <input type="hidden" name="promo" value={PROMO.codigo} className="promo-bf" /> : null}
       <PromoNota />
+      <AntiSpam anti={anti} />
 
       <div className="mt-7 flex flex-wrap items-center gap-4">
         <button type="submit" className="botao" disabled={enviando}>

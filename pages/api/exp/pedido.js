@@ -3,8 +3,10 @@
 //                                    { acao: "avaliacao", nota: 1-5, comentario }
 import * as Pd from "../../../lib/exp/pedidos";
 import { enviarJSON, txt } from "../../../lib/exp/api";
+import { cortarSeExcedeu } from "../../../lib/exp/seguranca";
 
 export default async function handler(req, res) {
+  if (await cortarSeExcedeu(req, res, req.method === "POST" ? "escrita" : "leitura", "pedido")) return;
   const { nr, t } = req.query;
   const p = await Pd.carregar(nr);
   if (!p || !Pd.tokenOk(p.token, t)) return enviarJSON(res, 404, { erro: "pedido" });

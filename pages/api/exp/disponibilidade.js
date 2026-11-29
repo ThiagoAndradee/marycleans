@@ -4,8 +4,10 @@ import { horariosDoDia, proximaDisponibilidade, agoraLisboa, somarDias, paraMin 
 import { ocupados, disponibilidade } from "../../../lib/exp/pedidos";
 import { enviarJSON } from "../../../lib/exp/api";
 import { online } from "../../../lib/exp/pagamento";
+import { cortarSeExcedeu } from "../../../lib/exp/seguranca";
 
 export default async function handler(req, res) {
+  if (await cortarSeExcedeu(req, res, "leitura", "disponibilidade")) return;
   const q = req.query;
   const disp = await disponibilidade();
   const ocup = await ocupados();

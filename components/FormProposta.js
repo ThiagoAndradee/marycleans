@@ -1,5 +1,5 @@
 import { conversao } from "../lib/medicao";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { EMPRESA, FREQUENCIAS, WHATSAPP } from "../lib/negocio";
 import { PROMO, promoAtiva } from "../lib/promo";
 import { PromoNota, usePromo } from "./PromoFaixa";
@@ -21,6 +21,8 @@ export default function FormProposta({ zonaInicial = "", servico = "" }) {
   const [pronto, setPronto] = useState(false); // false | "enviado" | "falhou"
   const [enviando, setEnviando] = useState(false);
   const [mel, setMel] = useState("");
+  const [t0, setT0] = useState(0);
+  useEffect(() => setT0(Date.now()), []);
   const promo = usePromo();
 
   const mudar = (campo) => (e) => {
@@ -51,6 +53,7 @@ export default function FormProposta({ zonaInicial = "", servico = "" }) {
     if (Object.keys(f).length) return;
     if (!ENVIO_LIGADO) return setPronto("falhou");
     if (mel) return setPronto("enviado"); // campo-armadilha preenchido: é um robô
+    if (t0 && Date.now() - t0 < 2500) return setPronto("enviado"); // preenchido depressa demais para uma pessoa
     setEnviando(true);
     try {
       const r = await fetch(DESTINO, {
@@ -60,6 +63,7 @@ export default function FormProposta({ zonaInicial = "", servico = "" }) {
           _subject: `${promoAtiva() ? "[Black Friday] " : ""}Pedido de proposta: ${d.empresa} (${d.zona})`,
           _template: "table",
           _captcha: "false",
+          _honey: "",
           Empresa: d.empresa,
           "Imóveis ou unidades": d.imoveis,
           "Freguesia ou zona": d.zona,

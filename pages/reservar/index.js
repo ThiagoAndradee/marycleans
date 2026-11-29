@@ -14,6 +14,7 @@ import { t, dataLonga, descrever, descreverExtras } from "../../lib/exp/textos";
 import { orcamento, agoraLisboa, somarDias, euro, duracao, paraMin, hm, PRECOS, extrasDe, normalizarCasa } from "../../lib/exp/calculo";
 import { e164Ok } from "../../lib/exp/paises";
 import { WHATSAPP } from "../../lib/negocio";
+import AntiSpam, { useAntiSpam } from "../../components/AntiSpam";
 
 // Padrão lógico de um T1 de alojamento local; tudo o resto começa em 0.
 const CASA0 = { salas: 1, cozinhas: 1, quartos: 1, banhos: 1, escadas: 0, camas: { casal: 1, solteiro: 0, sofa: 0 }, roupa: "fornecida", jogos: undefined, janelas: 0, portas: 0, vidros_modo: "ambos", varandas: 0, minutos: 0 };
@@ -73,6 +74,7 @@ export default function Reservar() {
   const [comecou, setComecou] = useState(false);
   const [erroZona, setErroZona] = useState(false);
   const ancora = useRef(null);
+  const anti = useAntiSpam();
 
   // Repetir um pedido (área de cliente ou página do pedido) e saídas lidas do calendário de reservas
   useEffect(() => {
@@ -186,9 +188,11 @@ export default function Reservar() {
     if (!dia || !hora) { ir(3); return; }
     setAEnviar(true); setMsg(null);
     try {
+      const extra = await anti.campos();
       const r = await fetch("/api/exp/reserva", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ...extra,
           lang, modo, casa, local, data: dia, inicio: hora, janela,
           contacto: { nome: dados.nome, email, telefone: dados.telefone, empresa: dados.empresa, nif: dados.nif.replace(/\s/g, "") },
           alojamento: { nome: dados.aloj_nome, morada: dados.morada }, acesso: { tipo: dados.acesso_tipo, detalhe: dados.acesso_det },
@@ -197,6 +201,7 @@ export default function Reservar() {
         }),
       });
       const j = await r.json().catch(() => ({}));
+      anti.reset();
       if (r.status === 409) { setMsg({ tipo: "erro", txt: T.err_horario }); setDisp(null); setHora(null); ir(3); setCasa((c) => ({ ...c })); return; }
       if (r.status === 400 && j.campos) { mostrarErrosEIr(j.campos); return; }
       if (!r.ok) { setMsg({ tipo: "erro", txt: `${T.err_rede} (${r.status})`, wa: waResumo() }); return; }
@@ -519,6 +524,7 @@ export default function Reservar() {
                     {aEnviar ? T.reservando : `${dados.pagamento === "online" && disp && disp.online ? T.pagar_marcar : T.reservar} · ${euro(orc.total, lang)}`}
                   </button>
                 </div>
+                <AntiSpam anti={anti} />
               </form>
             )}
           </div>
