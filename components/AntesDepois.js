@@ -70,22 +70,22 @@ export default function AntesDepois() {
 
         <div className="mt-20 grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="order-2 lg:order-1 lg:col-span-7">
-            <div className="overflow-hidden rounded-[1.8rem] border-8 border-white shadow-[0_40px_90px_-40px_rgba(13,42,56,0.45)]">
-              <img
-                src="/media/equipa.jpg"
-                alt="Profissionais de uniforme Clean My Hostel a limpar a cozinha de um alojamento local em Lisboa"
-                className="aspect-[16/9] w-full object-cover"
-                loading="lazy"
-              />
+            <div className="grid grid-cols-5 gap-3">
+              <div className="col-span-3 overflow-hidden rounded-[1.8rem] border-8 border-white shadow-[0_40px_90px_-40px_rgba(13,42,56,0.45)]">
+                <img src="/media/quarto-pronto.jpg" alt="Quarto de alojamento local pronto para o check-in, com a cama feita e toalhas dobradas" className="aspect-[4/5] h-full w-full object-cover sm:aspect-auto" loading="lazy" />
+              </div>
+              <div className="col-span-2 overflow-hidden rounded-[1.8rem] border-8 border-white shadow-[0_40px_90px_-40px_rgba(13,42,56,0.45)]">
+                <img src="/media/casa-de-banho.jpg" alt="Casa de banho arrumada, com toalhas lavadas e lavatório limpo" className="aspect-[4/5] h-full w-full object-cover sm:aspect-auto" loading="lazy" />
+              </div>
             </div>
-            <p className="mt-3 text-right text-[11px] text-tinta-400">Imagem ilustrativa</p>
+            <p className="mt-3 text-right text-[11px] text-tinta-400">Imagens ilustrativas</p>
           </div>
           <div className="order-1 lg:order-2 lg:col-span-5">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-marca-800">
               Quem entra na sua casa
             </p>
             <h2 className="mt-3 text-4xl font-extrabold leading-[1.02] tracking-[-0.035em] text-tinta-900 sm:text-5xl">
-              Uma equipa treinada, de uniforme, sempre a mesma.
+              Sempre a mesma equipa. A casa pronta para o próximo hóspede.
             </h2>
             <p className="mt-4 text-base leading-7 text-tinta-600">
               Não mandamos pessoas diferentes a cada semana. Quem limpa a sua casa conhece a casa,

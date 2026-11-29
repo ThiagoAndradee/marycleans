@@ -3,6 +3,7 @@ import Revela from "./Revela";
 import { IconeMarca } from "../Marca";
 import { EMPRESA, WHATSAPP } from "../../lib/negocio";
 import { precoDesdeT1 } from "./preco";
+import SeloLegado, { MOSTRAR_LEGADO } from "../exp/Selos";
 
 // Hero claro (29/11/2026). Estrutura inspirada na Berg Blick (painel colorido grande, cartão de ações,
 // selo e etiqueta) e na Beabstracto (tipografia grande, faixa de serviços). Textos próprios.
@@ -16,11 +17,26 @@ function Seta({ escura = false }) {
   );
 }
 
+// Cartão da fundadora: a mesma foto e o mesmo perfil de LinkedIn usados na marcação (escolhidos a 26/11).
+function CartaoMary({ className = "" }) {
+  return (
+    <a href="https://www.linkedin.com/in/mary-andrade-5a9487452/" target="_blank" rel="noopener noreferrer" aria-label="Perfil de LinkedIn da Mary Andrade, abre noutra aba" className={`group inline-flex items-center gap-4 rounded-[1.4rem] border border-white bg-white p-3 pr-5 shadow-[0_20px_45px_-28px_rgba(13,42,56,0.55)] transition hover:-translate-y-0.5 ${className}`}>
+      <img src="/media/mary-andrade.jpg" alt="" width="64" height="64" className="h-16 w-16 rounded-full object-cover ring-4 ring-ceu-100" />
+      <span className="flex flex-col">
+        <b className="text-base font-bold text-tinta-900">Mary Andrade</b>
+        <span className="text-sm text-tinta-500">Fundadora</span>
+      </span>
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="ml-2 shrink-0 self-start"><rect width="24" height="24" rx="5" fill="#0a66c2" /><path fill="#fff" d="M6.9 9.4h2.6V18H6.9zM8.2 5.3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM11.1 9.4h2.5v1.2h.1c.4-.7 1.2-1.4 2.6-1.4 2.7 0 3.2 1.8 3.2 4.1V18h-2.6v-4.2c0-1 0-2.3-1.4-2.3s-1.6 1.1-1.6 2.2V18h-2.6z" /></svg>
+    </a>
+  );
+}
+
 export default function HeroCMH() {
   const desde = precoDesdeT1();
   return (
     <section className="relative overflow-hidden bg-creme">
-      <div className="secao pt-10 sm:pt-14">
+      <div className="secao grid gap-8 pt-10 sm:pt-14 lg:grid-cols-12 lg:items-center">
+        <div className="lg:col-span-8">
         <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-marca-800">
           <span className="h-1.5 w-1.5 rounded-full bg-[#f2994a]" aria-hidden="true" />
           Limpeza de alojamento local
@@ -46,6 +62,11 @@ export default function HeroCMH() {
           Muitos quartos ou contrato mensal?{" "}
           <Link href="/limpeza-alojamento-local-lisboa#proposta" className="font-semibold text-marca-700 underline underline-offset-2">Pedir proposta</Link>
         </p>
+        </div>
+        <aside className="flex items-center gap-5 lg:col-span-4 lg:flex-col lg:items-end">
+          {MOSTRAR_LEGADO ? <SeloLegado tamanho={150} style={{ filter: "drop-shadow(0 18px 24px rgba(110,74,0,.25))", transform: "rotate(-6deg)" }} /> : null}
+          <CartaoMary />
+        </aside>
       </div>
 
       {/* Painel grande azul-claro com a foto, a placa 3D, um selo e o cartão de ações */}
@@ -61,9 +82,6 @@ export default function HeroCMH() {
             <div className="flex flex-col justify-between gap-5 lg:col-span-4">
               <div className="relative hidden h-44 lg:block">
                 <IconeMarca className="cmh-flutua absolute left-1/2 top-0 h-44 w-44 -translate-x-1/2 drop-shadow-[0_20px_30px_rgba(13,42,56,0.25)]" />
-                <span className="absolute left-2 top-14 grid h-24 w-24 place-items-center rounded-full border-2 border-dashed border-marca-300 bg-white text-center text-[11px] font-bold uppercase leading-tight tracking-wider text-marca-800 shadow-md" style={{ transform: "rotate(-10deg)" }}>
-                  Lisboa<br />e<br />Margem Sul
-                </span>
               </div>
               <div className="rounded-[1.4rem] border border-white bg-white/90 p-5 shadow-[0_24px_50px_-30px_rgba(13,42,56,0.5)]">
                 <p className="text-center text-xs font-bold uppercase tracking-[0.18em] text-marca-800">{EMPRESA.marca}</p>
