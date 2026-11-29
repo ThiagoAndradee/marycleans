@@ -11,6 +11,8 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        creme: "#f7f5ef",
+        ceu: { 50: "#f0f8fc", 100: "#e1f1f8", 200: "#c6e5f2" },
         marca: {
           50:  "#f1f8fb",
           100: "#dcedf4",

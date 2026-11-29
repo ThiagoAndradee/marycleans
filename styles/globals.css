@@ -12,7 +12,7 @@
   }
 
   body {
-    @apply bg-white text-tinta-700 antialiased;
+    @apply bg-creme text-tinta-700 antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
@@ -272,3 +272,18 @@
 @media (prefers-reduced-motion: reduce) { .exp .x-cote svg { animation: none; } }
 .exp .x-topo-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 32px; margin-top: 16px; }
 @media (min-width: 1024px) { .exp .x-topo-linha .x-fundadora { margin-left: auto; } }
+
+/* Clean My Hostel: animações leves (29/11/2026) */
+@keyframes cmh-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.cmh-marquee { animation: cmh-marquee 38s linear infinite; }
+@keyframes cmh-flutua { 0%,100% { transform: translateY(0) rotate(var(--r,0deg)); } 50% { transform: translateY(-8px) rotate(var(--r,0deg)); } }
+.cmh-flutua { animation: cmh-flutua 6s ease-in-out infinite; }
+@keyframes cmh-brilho { 0% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(220%) skewX(-20deg); } }
+.cmh-brilho { position: relative; overflow: hidden; }
+.cmh-brilho::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: translateX(-120%) skewX(-20deg); pointer-events: none; }
+.cmh-brilho:hover::after { animation: cmh-brilho .9s ease; }
+.cmh-revela { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+.cmh-revela.visivel { opacity: 1; transform: none; }
+.cmh-linha { transform-origin: left; transform: scaleX(0); transition: transform 1.6s cubic-bezier(.2,.7,.2,1); }
+.visivel .cmh-linha { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .cmh-marquee, .cmh-flutua { animation: none; } .cmh-revela { opacity: 1; transform: none; } .cmh-linha { transform: none; } }

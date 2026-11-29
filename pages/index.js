@@ -4,16 +4,23 @@ import PorQueNos from "../components/PorQueNos";
 import FormOrcamento from "../components/FormOrcamento";
 import FAQ from "../components/FAQ";
 import { VERTICAIS, SERVICOS, CONCELHOS } from "../lib/negocio";
-import HeroV2 from "../components/HeroV2";
+import HeroCMH from "../components/cmh/HeroCMH";
+import FaixaServicos from "../components/cmh/FaixaServicos";
+import ComoReservar from "../components/cmh/ComoReservar";
+import Timeline from "../components/cmh/Timeline";
+import FaixaFinal from "../components/cmh/FaixaFinal";
 import AntesDepois from "../components/AntesDepois";
 
 export default function Home() {
   return (
     <Pagina
-      descricao="Limpeza de alojamento local e de imóveis para venda em Lisboa, Sintra e Cascais. Mesma equipa, preço fechado por imóvel e relatório fotográfico."
+      descricao="Reserve a limpeza do seu alojamento local online, com preço na hora. Lisboa e Margem Sul, entre o check-out e o check-in, com fotografias de cada divisão."
       caminho="/"
     >
-      <HeroV2 />
+      <HeroCMH />
+      <FaixaServicos />
+      <ComoReservar />
+      <Timeline />
       <AntesDepois />
 
       {/* As três verticais: a primeira decisão que a página pede */}
@@ -113,6 +120,7 @@ export default function Home() {
           <FormOrcamento />
         </div>
       </section>
+      <FaixaFinal />
     </Pagina>
   );
 }

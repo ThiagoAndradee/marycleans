@@ -7,6 +7,7 @@ import Casca, { useLang } from "../../components/exp/Casca";
 import VideoSlot from "../../components/exp/VideoSlot";
 import { t, dataLonga } from "../../lib/exp/textos";
 import { euro, PRECOS } from "../../lib/exp/calculo";
+import { conversao } from "../../lib/medicao";
 
 function ics(p, lang) {
   const d = p.data.replace(/-/g, "");
@@ -29,7 +30,14 @@ export default function Obrigado() {
   useEffect(() => {
     if (!router.isReady) return;
     const { nr, t: tk } = router.query;
-    fetch(`/api/exp/pedido?nr=${encodeURIComponent(nr || "")}&t=${encodeURIComponent(tk || "")}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => setP(j.pedido)).catch(() => setErro(true));
+    fetch(`/api/exp/pedido?nr=${encodeURIComponent(nr || "")}&t=${encodeURIComponent(tk || "")}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => {
+      setP(j.pedido);
+      // Conversão "reserva" (Google Ads/GA4/Meta só com consentimento), uma vez por pedido.
+      try {
+        const k = `mc-conv-${j.pedido.nr}`;
+        if (!j.pedido.teste && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); conversao("reserva", { value: j.pedido.preco && j.pedido.preco.total, currency: "EUR", nr: j.pedido.nr }); }
+      } catch {}
+    }).catch(() => setErro(true));
     try { setCliente(sessionStorage.getItem("mc-cliente")); } catch {}
   }, [router.isReady, router.query]);
 

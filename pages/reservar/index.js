@@ -192,13 +192,21 @@ export default function Reservar() {
       const j = await r.json().catch(() => ({}));
       if (r.status === 409) { setMsg({ tipo: "erro", txt: T.err_horario }); setDisp(null); setHora(null); ir(3); setCasa((c) => ({ ...c })); return; }
       if (r.status === 400 && j.campos) { mostrarErrosEIr(j.campos); return; }
-      if (!r.ok) { setMsg({ tipo: "erro", txt: `${T.err_rede} (${r.status})` }); return; }
+      if (!r.ok) { setMsg({ tipo: "erro", txt: `${T.err_rede} (${r.status})`, wa: waResumo() }); return; }
       try { if (j.cliente) sessionStorage.setItem("mc-cliente", j.cliente); else sessionStorage.removeItem("mc-cliente"); } catch {}
       if (j.checkout_url) { window.location.href = j.checkout_url; return; }
       router.push(j.obrigado.replace(/^https?:\/\/[^/]+/, ""));
     } catch {
-      setMsg({ tipo: "erro", txt: T.err_rede });
+      setMsg({ tipo: "erro", txt: T.err_rede, wa: waResumo() });
     } finally { setAEnviar(false); }
+  }
+
+  // Se a marcação online falhar (servidor ou rede), o pedido segue montado para o WhatsApp.
+  function waResumo() {
+    const l = lang === "en"
+      ? [`Hello, I'd like to book a cleaning.`, `Date: ${dia || "-"} ${hora || ""}`, `Area: ${local || "-"}`, `Address: ${dados.morada}`, `Home: ${casa.quartos} bed, ${casa.banhos} bath`, `Total shown: ${euro(orc.total, lang)}`, `Name: ${dados.nome}`]
+      : [`Olá, queria marcar uma limpeza.`, `Data: ${dia || "-"} ${hora || ""}`, `Zona: ${local || "-"}`, `Morada: ${dados.morada}`, `Casa: ${casa.quartos} quarto(s), ${casa.banhos} casa(s) de banho`, `Total indicado: ${euro(orc.total, lang)}`, `Nome: ${dados.nome}`];
+    return WHATSAPP(l.join("\n"));
   }
 
   const passos = [T.p_casa, T.p_roupa, T.p_quando, T.p_dados];
@@ -209,11 +217,11 @@ export default function Reservar() {
       <section className="x-wrap x-topo" style={{ paddingBottom: 24 }}>
         {/* bloco do topo em largura toda; por baixo, formulário e foto + orçamento a começar na mesma linha */}
         <div>
-            <p className="x-etq">{T.marca_sub} · {T.hero_etq}</p>
+            <p className="x-etq">{T.hero_etq}</p>
             <h1 className="x-h1" style={{ marginTop: 16, fontSize: "clamp(2.2rem, 4.9vw, 4rem)", maxWidth: 1120 }}>{T.hero_t1}<br /><span className="x-grad">{T.hero_t2}</span></h1>
-            <p className="x-fraco" style={{ marginTop: 10, fontWeight: 600 }}>📍 {T.hero_area}</p>
             <div className="x-topo-linha">
               <p className="x-sub" style={{ maxWidth: 720, margin: 0 }}>{T.hero_sub}</p>
+              <p style={{ margin: "10px 0 0", fontWeight: 700, color: "var(--txt)" }}>{lang === "en" ? "1-bed from" : "T1 a partir de"} {euro(orcamento({ casa: CASA0 }).semIva, lang)} + {lang === "en" ? "VAT" : "IVA"} · {lang === "en" ? "Lisbon and south of the river, between check-out and check-in" : "Lisboa e Margem Sul, entre o check-out e o check-in"}</p>
               {/* fundadora: foto de perfil do LinkedIn (escolhida 26/11) e o perfil dela */}
               <a className="x-fundadora" href="https://www.linkedin.com/in/mary-andrade-5a9487452/" target="_blank" rel="noopener noreferrer" aria-label={T.fundadora_aria}>
                 <img src="/media/mary-andrade.jpg" alt="" width="48" height="48" />
@@ -497,6 +505,7 @@ export default function Reservar() {
                   <span><Link href="/privacidade" style={{ textDecoration: "underline" }} target="_blank">{T.aceite}</Link></span>
                 </label>
                 {msg ? <p className={msg.tipo === "erro" ? "x-erro-msg" : "x-ok"} role="alert">{msg.txt}</p> : null}
+                {msg && msg.wa ? <a className="x-btn2" href={msg.wa} target="_blank" rel="noreferrer">{lang === "en" ? "Send this booking on WhatsApp" : "Enviar esta marcação pelo WhatsApp"}</a> : null}
                 <div style={{ display: "flex", gap: 10 }}>
                   <button type="button" className="x-btn2" onClick={() => ir(3)}>← {T.voltar}</button>
                   <button type="submit" className="x-btn" style={{ flex: 1 }} disabled={aEnviar}>
@@ -547,7 +556,7 @@ export default function Reservar() {
           <div className="x-fraco" style={{ fontSize: 13 }}>{duracao(orc.minutos)} · {dia && hora ? `${dataLonga(dia, lang)} ${hora}` : T.resumo_t}</div>
         </div>
         <button type="button" className="x-btn" style={{ minHeight: 48 }} disabled={aEnviar || foraZona || (comecou && orc.vazio) || (passo === 3 && !hora)} onClick={() => (!comecou ? comecar() : passo < 4 ? ir(passo + 1) : marcar())}>
-          {!comecou ? T.continuar : passo < 4 ? T.continuar : T.reservar}
+          {!comecou ? T.reservar : passo < 4 ? T.continuar : T.reservar}
         </button>
       </div>
     </Casca>
