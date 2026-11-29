@@ -1,7 +1,6 @@
 import Cabecalho from "./Cabecalho";
 import Footer from "./Footer";
 import BotaoWhatsApp from "./BotaoWhatsApp";
-import PromoFaixa from "./PromoFaixa";
 import Seo, { negocioJsonLd } from "./Seo";
 
 export default function Pagina({ titulo, descricao, caminho, jsonLd, noindex, children }) {
@@ -20,7 +19,6 @@ export default function Pagina({ titulo, descricao, caminho, jsonLd, noindex, ch
       >
         Saltar para o conteúdo
       </a>
-      <PromoFaixa />
       <Cabecalho />
       <main id="conteudo">{children}</main>
       <Footer />

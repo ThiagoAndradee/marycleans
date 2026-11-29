@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Pagina from "./Pagina";
 import FormProposta from "./FormProposta";
-import { PromoCartao } from "./PromoFaixa";
 import TextoComLinks, { semLinks } from "./blog/TextoComLinks";
 import { SITE, negocioJsonLd } from "./Seo";
 import { EMPRESA, SERVICOS, WHATSAPP } from "../lib/negocio";
@@ -185,7 +184,6 @@ export default function PaginaSeo({ pagina, relacionadas, posts }) {
               WhatsApp {EMPRESA.telefone}
             </a>
           </div>
-          <PromoCartao claro />
           {videoDoGrupo(grupoVideo(pagina)) ? (
             <div className="relative mt-10 aspect-video max-w-3xl overflow-hidden rounded-2xl bg-tinta-100 shadow-sm">
               <VideoLoop video={videoDoGrupo(grupoVideo(pagina))} className="absolute inset-0 h-full w-full object-cover" />

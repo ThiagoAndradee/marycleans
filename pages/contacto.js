@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Pagina from "../components/Pagina";
 import FormOrcamento from "../components/FormOrcamento";
 import { EMPRESA, CONCELHOS } from "../lib/negocio";
@@ -19,6 +20,13 @@ export default function Contacto() {
               prévia. Se o imóvel exigir avaliação no local, dizemos isso na resposta.
             </span>
           </p>
+          <Link href="/reservar" className="mt-8 flex max-w-2xl items-center justify-between gap-4 rounded-[1.6rem] bg-ceu-50 p-5 transition hover:bg-ceu-100">
+            <span>
+              <b className="block text-lg text-tinta-900">Alojamento local em Lisboa ou na Margem Sul?</b>
+              <span className="text-tinta-600">Reserve online com preço fechado na hora.</span>
+            </span>
+            <span className="shrink-0 rounded-full bg-marca-900 px-5 py-2.5 text-sm font-semibold text-white">Reservar agora →</span>
+          </Link>
         </div>
       </section>
 

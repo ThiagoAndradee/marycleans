@@ -47,7 +47,7 @@ export default function HeroCMH() {
           Reserve a sua limpeza online. <span className="text-marca-600">Simples.</span>
         </h1>
         <p className="mt-6 max-w-2xl text-lg leading-8 text-tinta-600 sm:text-xl">
-          Faça a sua cotação e reserve já uma limpeza única ou recorrente com os profissionais da {EMPRESA.marca}.
+          Faça a sua cotação e reserve já uma limpeza única ou recorrente com os profissionais da {EMPRESA.marca}. Somos especialistas em limpeza de alojamentos locais, hotéis e hostels. A nossa rede de profissionais treinados traz a experiência do setor para garantir que as suas reservas nunca parem.
         </p>
         <p className="mt-3 text-sm font-semibold text-tinta-800">
           T1 a partir de {desde} + IVA · Lisboa e Margem Sul · entre o check-out e o check-in

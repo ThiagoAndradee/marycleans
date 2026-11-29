@@ -106,7 +106,7 @@ export default function FormOrcamento({ servicoInicial, compacto = false }) {
   const grade = compacto ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3";
 
   return (
-    <form onSubmit={submeter} noValidate className="mt-8">
+    <form onSubmit={submeter} noValidate className="mt-8 rounded-[2rem] bg-white p-5 shadow-[0_30px_80px_-50px_rgba(13,42,56,0.6)] sm:p-8">
       <div className={`grid grid-cols-1 gap-x-6 gap-y-5 ${grade}`}>
         <Campo id="nome" rotulo="Nome" erro={erros.nome}>
           <input

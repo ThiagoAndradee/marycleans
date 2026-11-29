@@ -1,13 +1,13 @@
 import Link from "next/link";
 import Pagina from "../components/Pagina";
 import PorQueNos from "../components/PorQueNos";
-import FormOrcamento from "../components/FormOrcamento";
 import FAQ from "../components/FAQ";
 import { VERTICAIS, SERVICOS, CONCELHOS } from "../lib/negocio";
 import HeroCMH from "../components/cmh/HeroCMH";
 import FaixaServicos from "../components/cmh/FaixaServicos";
 import ComoReservar from "../components/cmh/ComoReservar";
 import Timeline from "../components/cmh/Timeline";
+import ReservaRapida from "../components/cmh/ReservaRapida";
 import FaixaFinal from "../components/cmh/FaixaFinal";
 import AntesDepois from "../components/AntesDepois";
 
@@ -104,22 +104,7 @@ export default function Home() {
 
       <FAQ />
 
-      {/* Orçamento */}
-      <section id="orcamento" className="border-t border-tinta-200">
-        <div className="secao secao-espaco">
-          <h2 className="etiqueta-secao">Orçamento</h2>
-          <p className="mt-3 max-w-leitura text-titulo-2">
-            Diga o que precisa. Respondemos em 24 horas.
-          </p>
-          <p className="prosa mt-4">
-            <span>
-              Com a tipologia, o concelho e a frequência conseguimos orçamentar sem visita
-              prévia. Se o imóvel exigir avaliação no local, dizemos isso na resposta.
-            </span>
-          </p>
-          <FormOrcamento />
-        </div>
-      </section>
+      <ReservaRapida />
       <FaixaFinal />
     </Pagina>
   );

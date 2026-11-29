@@ -1,6 +1,6 @@
 // Selo de legado: medalha dourada com louros, estrelas e fita, desenhada em SVG (sem imagens de banco).
-// Vai à esquerda do formulário "O que precisa?" (por cima dele no telemóvel). "+30 anos" está A CONFIRMAR com a Mary:
-// em 29/11/2026 não havia fonte nos docs (Documentos/MaryCleans) nem no site. Para tirar: MOSTRAR_LEGADO = false.
+// Vai à esquerda do formulário "O que precisa?" (por cima dele no telemóvel). "+30 anos" confirmado pelo Thiago
+// em 30/11/2026 (a Mary trabalha em limpeza há mais de 30 anos). Para tirar: MOSTRAR_LEGADO = false.
 import { useId } from "react";
 
 export const MOSTRAR_LEGADO = true;

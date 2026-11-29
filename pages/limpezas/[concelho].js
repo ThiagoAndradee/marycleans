@@ -1,12 +1,14 @@
 import Link from "next/link";
 import Pagina from "../../components/Pagina";
 import FormOrcamento from "../../components/FormOrcamento";
+import ReservaRapida from "../../components/cmh/ReservaRapida";
 import { CONCELHOS, VERTICAIS, SERVICOS, EMPRESA } from "../../lib/negocio";
 import { PAGINAS_SEO } from "../../lib/seo-paginas";
 import { PAGINAS_ZONAS } from "../../lib/seo-paginas-zonas";
 import BlocoVideo from "../../components/BlocoVideo";
 
 export default function Concelho({ concelho, outros, guias }) {
+  const reservaOnline = concelho.slug === "lisboa"; // a marcação online cobre Lisboa e Margem Sul
   const ehBase = concelho.base;
 
   return (
@@ -123,15 +125,21 @@ export default function Concelho({ concelho, outros, guias }) {
         </section>
       ) : null}
 
+      {reservaOnline ? <ReservaRapida etiqueta="Reservar" titulo={`Uma limpeza em ${concelho.nome}.`} /> : null}
+
       <section className="border-t border-tinta-200 bg-tinta-50">
         <div className="secao secao-espaco">
-          <h2 className="etiqueta-secao">Orçamento</h2>
-          <p className="mt-3 max-w-leitura text-titulo-2">
-            Para um imóvel em {concelho.nome}.
-          </p>
-          <FormOrcamento compacto />
+          {!reservaOnline ? (
+            <>
+              <h2 className="etiqueta-secao">Orçamento</h2>
+              <p className="mt-3 max-w-leitura text-titulo-2">
+                Para um imóvel em {concelho.nome}.
+              </p>
+              <FormOrcamento compacto />
+            </>
+          ) : null}
 
-          <div className="mt-12 border-t border-tinta-200 pt-8">
+          <div className={reservaOnline ? "" : "mt-12 border-t border-tinta-200 pt-8"}>
             <h2 className="text-etiqueta uppercase text-tinta-500">
               Outras áreas · <Link href="/zonas" className="underline underline-offset-2 hover:text-tinta-800">todas as zonas</Link>
             </h2>

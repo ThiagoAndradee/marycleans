@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Pagina from "../../components/Pagina";
-import FormOrcamento from "../../components/FormOrcamento";
+import ReservaRapida from "../../components/cmh/ReservaRapida";
 import BlocoVideo from "../../components/BlocoVideo";
 
 // A limpeza noturna esta descrita como servico com marcacao previa, nao como
@@ -207,22 +207,7 @@ export default function AlojamentoLocal() {
         </p>
       </section>
 
-      {/* Orçamento */}
-      <section className="border-t border-tinta-200 bg-tinta-50">
-        <div className="secao secao-espaco">
-          <h2 className="etiqueta-secao">Orçamento</h2>
-          <p className="mt-3 max-w-leitura text-titulo-2">
-            Quantos imóveis, e onde.
-          </p>
-          <p className="prosa mt-4">
-            <span>
-              Para carteiras de mais de um imóvel orçamentamos como contrato. Indique o número
-              de imóveis no formulário.
-            </span>
-          </p>
-          <FormOrcamento servicoInicial="Rotação de Alojamento Local" compacto />
-        </div>
-      </section>
+      <ReservaRapida etiqueta="Reservar" titulo="Escolha o alojamento e o dia." />
     </Pagina>
   );
 }

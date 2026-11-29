@@ -53,18 +53,18 @@
   }
 
   .botao {
-    @apply inline-flex items-center justify-center rounded border border-transparent bg-marca-700
-           px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-marca-800;
+    @apply inline-flex items-center justify-center rounded-full border border-transparent bg-marca-900
+           px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-marca-800;
   }
 
   .botao-secundario {
-    @apply inline-flex items-center justify-center rounded border border-tinta-300 bg-white
-           px-5 py-3 text-sm font-semibold text-tinta-800 transition-colors hover:border-tinta-400
+    @apply inline-flex items-center justify-center rounded-full border border-tinta-300 bg-white
+           px-6 py-3 text-base font-semibold text-tinta-800 transition-colors hover:border-tinta-400
            hover:bg-tinta-50;
   }
 
   .campo {
-    @apply block w-full rounded border border-tinta-300 bg-white px-3 py-2.5 text-sm
+    @apply block w-full rounded-xl border border-tinta-300 bg-white px-4 py-3 text-base
            text-tinta-900 placeholder-tinta-400 focus:border-marca-600 focus:outline-none
            focus:ring-1 focus:ring-marca-600;
   }
@@ -249,11 +249,10 @@
    a tocar ligeiramente a borda do cartão; em ecrãs estreitos fica logo acima do cartão, alinhado à esquerda. */
 .exp .x-com-selo { position: relative; }
 .exp .x-com-selo .x-selo { display: block; width: 120px; height: auto; margin: 0 0 -14px -4px; position: relative; z-index: 2; filter: drop-shadow(0 10px 18px rgba(15,39,51,.25)); }
-@media (min-width: 1280px) {
-  .exp .x-com-selo .x-selo { position: absolute; z-index: 2; margin: 0; width: clamp(112px, calc((100vw - 1124px) / 2), 164px); left: calc(-1 * min(calc((100vw - 1124px) / 2 - 2px), 142px)); top: -34px; }
-}
-@media (min-width: 1280px) and (max-width: 1439px) {
-  .exp .x-com-selo .x-selo { top: -8px; }
+/* só sai para a margem quando ela tem largura para o selo inteiro; antes disso fica por cima do cartão, sem tapar o título.
+   top -24px: abaixo da linha da pill "Próxima disponibilidade" e do "Cote aqui". */
+@media (min-width: 1400px) {
+  .exp .x-com-selo .x-selo { position: absolute; z-index: 2; margin: 0; width: clamp(130px, calc((100vw - 1124px) / 2), 164px); left: calc(-1 * min(calc((100vw - 1124px) / 2 - 2px), 142px)); top: -24px; }
 }
 /* topo mais alto, fundadora em pill e a seta "Cote aqui" */
 .exp .x-topo { padding-top: 36px; }
@@ -269,6 +268,19 @@
 @media (prefers-reduced-motion: reduce) { .exp .x-fundadora { transition: none; } .exp .x-fundadora:hover { transform: none; } }
 .exp .x-cote { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; border: 0; background: none; color: var(--azul-t); font-weight: 800; font-size: 1.15rem; cursor: pointer; padding: 4px 2px; }
 .exp .x-cote svg { animation: xdesce 2.4s ease-in-out infinite; }
+/* pill de disponibilidade + "Cote aqui" na mesma linha; no celular a pill encurta antes de quebrar */
+.exp .x-disp-linha { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.exp .x-disp-linha .x-cote { margin-top: 0; }
+.exp .x-disp-pill { font-size: 15px; padding: 8px 14px; white-space: nowrap; }
+.exp .x-disp-curto { display: none; }
+@media (max-width: 639px) {
+  .exp .x-disp-longo { display: none; }
+  .exp .x-disp-curto { display: inline; }
+  .exp .x-disp-pill { font-size: 13px; padding: 6px 10px; gap: 5px; }
+  .exp .x-disp-linha { gap: 8px 10px; }
+  .exp .x-disp-linha .x-cote { font-size: 1rem; gap: 4px; padding: 2px 0; }
+  .exp .x-disp-linha .x-cote svg { width: 18px; height: 26px; }
+}
 @keyframes xdesce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(7px); } }
 @media (prefers-reduced-motion: reduce) { .exp .x-cote svg { animation: none; } }
 .exp .x-topo-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 32px; margin-top: 16px; }

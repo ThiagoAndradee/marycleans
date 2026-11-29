@@ -7,7 +7,7 @@ export const LINK_PROMO = "/limpeza-alojamento-local-lisboa?promo=BLACKFRIDAY#pr
 // A página é estática: o HTML sai sempre com a promoção e o browser confirma a data depois de hidratar.
 // Depois do fim, o script no _document já a escondeu antes de pintar (html[data-promo="off"]).
 export function usePromo() {
-  const [ativa, setAtiva] = useState(true);
+  const [ativa, setAtiva] = useState(PROMO.ligada);
   useEffect(() => setAtiva(promoAtiva()), []);
   return ativa;
 }

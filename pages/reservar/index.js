@@ -82,6 +82,13 @@ export default function Reservar() {
     setHoje(h);
     if (q.data && /^\d{4}-\d{2}-\d{2}$/.test(q.data) && q.data >= h) { setDataAlvo(q.data); setModo("checkout"); if (q.chegada && q.chegada !== q.data) setChegada(""); }
     else setDataAlvo(somarDias(h, 2));
+    // Vindo da reserva rápida da home: tipologia (quartos, casas de banho) já escolhida
+    if (q.quartos !== undefined && !q.de) {
+      const nq = Math.max(0, Math.min(8, parseInt(q.quartos, 10) || 0));
+      const nb = Math.max(1, Math.min(6, parseInt(q.banhos, 10) || 1));
+      setCasa({ ...CASA0, quartos: nq, banhos: nb, camas: { casal: Math.max(nq, 1), solteiro: 0, sofa: 0 } });
+      setTimeout(() => { const el = document.getElementById("cote"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); const z = document.getElementById("f-zona"); if (z) setTimeout(() => z.focus({ preventScroll: true }), 450); }, 350);
+    }
     if (!q.de) return;
     const url = q.c ? `/api/exp/cliente?c=${encodeURIComponent(q.c)}&t=${encodeURIComponent(q.t)}` : `/api/exp/pedido?nr=${encodeURIComponent(q.de)}&t=${encodeURIComponent(q.t)}`;
     fetch(url).then((r) => (r.ok ? r.json() : null)).then((j) => {
@@ -229,15 +236,15 @@ export default function Reservar() {
                 <span className="x-fundadora-in" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></span>
               </a>
             </div>
-            <div style={{ marginTop: 20, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-              <span className="x-chip v" style={{ fontSize: 15, padding: "8px 14px" }}>
-                <span className="x-pulso" aria-hidden="true" />{T.prox_disp}: {proxTxt || "…"}
+            <div className="x-disp-linha">
+              <span className="x-chip v x-disp-pill">
+                <span className="x-pulso" aria-hidden="true" /><span><span className="x-disp-longo">{T.prox_disp}</span><span className="x-disp-curto">{T.prox_disp_curto}</span>: {proxTxt || "…"}</span>
               </span>
+              <button type="button" className="x-cote" onClick={() => { const el = document.getElementById("cote"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => { const z = document.getElementById("f-zona"); if (z) z.focus({ preventScroll: true }); }, 450); }}>
+                <span>{T.cote}</span>
+                <svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 3 v34 M5 26 l12 13 12 -13" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </button>
             </div>
-            <button type="button" className="x-cote" onClick={() => { const el = document.getElementById("cote"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => { const z = document.getElementById("f-zona"); if (z) z.focus({ preventScroll: true }); }, 450); }}>
-              <span>{T.cote}</span>
-              <svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 3 v34 M5 26 l12 13 12 -13" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </button>
         </div>
         <div style={{ display: "grid", gap: 28, marginTop: 26 }} className="grid-cols-1 lg:grid-cols-[1.05fr_.95fr] lg:items-start">
           <div>
