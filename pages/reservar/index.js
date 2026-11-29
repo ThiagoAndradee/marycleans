@@ -7,18 +7,24 @@ import Link from "next/link";
 import Casca, { useLang } from "../../components/exp/Casca";
 import Resumo from "../../components/exp/Resumo";
 import VideoSlot from "../../components/exp/VideoSlot";
-import { t, dataLonga, nQuartos, nBanhos } from "../../lib/exp/textos";
-import { orcamento, agoraLisboa, somarDias, euro, duracao, paraMin, hm, PRECOS } from "../../lib/exp/calculo";
-import { CONCELHOS } from "../../lib/negocio";
+import Telefone from "../../components/exp/Telefone";
+import Zona, { OUTRA } from "../../components/exp/Zona";
+import { t, dataLonga, descrever, descreverExtras } from "../../lib/exp/textos";
+import { orcamento, agoraLisboa, somarDias, euro, duracao, paraMin, hm, PRECOS, extrasDe, normalizarCasa } from "../../lib/exp/calculo";
+import { e164Ok } from "../../lib/exp/paises";
+import { WHATSAPP } from "../../lib/negocio";
 
-const CASA0 = { quartos: 1, banhos: 1, camas: { casal: 1, solteiro: 0, sofa: 0 }, m2: "", roupa: "fornecida", janelas: false, varanda: false, minutos: 0 };
-const POR_MIN = (PRECOS.hora_trabalho * PRECOS.pessoas_por_visita) / 60;
+// Padrão lógico de um T1 de alojamento local; tudo o resto começa em 0.
+const CASA0 = { salas: 1, cozinhas: 1, quartos: 1, banhos: 1, escadas: 0, camas: { casal: 1, solteiro: 0, sofa: 0 }, roupa: "fornecida", jogos: undefined, janelas: 0, portas: 0, vidros_modo: "ambos", varandas: 0, minutos: 0 };
+const UN = (k) => (PRECOS.casa.unidades[k] * PRECOS.hora_trabalho * PRECOS.pessoas_por_visita) / 60;
+const CAMA = (k) => (PRECOS.casa.camas[k] * PRECOS.hora_trabalho * PRECOS.pessoas_por_visita) / 60;
+const ESC = (PRECOS.escadas.min_trabalho_por_andar * PRECOS.hora_trabalho) / 60;
 const DADOS0 = { nome: "", email: "", telefone: "", empresa: "", nif: "", aloj_nome: "", morada: "", acesso_tipo: "codigo", acesso_det: "", obs: "", gestor: false, pagamento: "depois", aceite: false };
 
-function Contador({ rotulo, valor, min = 0, max = 8, onChange, mostra }) {
+function Contador({ rotulo, valor, min = 0, max = 8, onChange, mostra, sub }) {
   return (
     <div className="x-cont">
-      <span style={{ fontWeight: 600 }}>{rotulo}</span>
+      <span style={{ fontWeight: 600 }}>{rotulo}{sub ? <span className="x-sub-item">{sub}</span> : null}</span>
       <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <button type="button" onClick={() => onChange(Math.max(min, valor - 1))} disabled={valor <= min} aria-label={`${rotulo} -1`}>−</button>
         <output aria-live="polite">{mostra ? mostra(valor) : valor}</output>
@@ -52,7 +58,7 @@ export default function Reservar() {
   const [chegada, setChegada] = useState("15:00");
   const [checkin, setCheckin] = useState("15:00");
   const [casa, setCasa] = useState(CASA0);
-  const [concelho, setConcelho] = useState("Lisboa");
+  const [local, setLocal] = useState("");
   const [passo, setPasso] = useState(1);
   const [disp, setDisp] = useState(null);
   const [dia, setDia] = useState(null);
@@ -80,8 +86,8 @@ export default function Reservar() {
       if (!j) return;
       const p = q.c ? (j.pedidos || []).find((x) => x.nr === q.de) : j.pedido;
       if (!p) return;
-      setCasa({ ...CASA0, ...p.casa, m2: p.casa.m2 || "", minutos: 0 });
-      setConcelho(p.alojamento.concelho);
+      setCasa({ ...CASA0, ...normalizarCasa(p.casa), minutos: 0 });
+      setLocal(p.alojamento.bairro || "");
       setDados((d) => ({ ...d, nome: p.contacto.nome, email: p.contacto.email, telefone: p.contacto.telefone, empresa: p.contacto.empresa, nif: p.contacto.nif,
         aloj_nome: p.alojamento.nome, morada: p.alojamento.morada, acesso_tipo: p.acesso.tipo, obs: p.observacoes || "", aceite: true, gestor: !!q.c }));
       setRepetir({ nr: p.nr, rt: q.c ? null : q.t, c: q.c || null, t: q.c ? q.t : null, nome: p.alojamento.nome || p.alojamento.morada });
@@ -91,7 +97,9 @@ export default function Reservar() {
   }, [router.isReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const janela = useMemo(() => (modo === "checkout" ? { dia: dataAlvo, saida, chegada: chegada || null } : { dia: dataAlvo, saida: null, chegada: checkin }), [modo, dataAlvo, saida, chegada, checkin]);
-  const orc = useMemo(() => orcamento({ casa, data: dia || dataAlvo, concelho }), [casa, dia, dataAlvo, concelho]);
+  const orc = useMemo(() => orcamento({ casa, data: dia || dataAlvo, local }), [casa, dia, dataAlvo, local]);
+  const subtotal = useMemo(() => Object.fromEntries(extrasDe(normalizarCasa(casa)).map((x) => [x.k, x.v])), [casa]);
+  const foraZona = local === OUTRA;
 
   // Horários livres: recarrega quando muda o tempo na casa ou a janela entre hóspedes
   useEffect(() => {
@@ -111,7 +119,10 @@ export default function Reservar() {
     if (!disp) return;
     const comVaga = (d) => (disp.dias.find((x) => x.data === d) || { horarios: [] }).horarios;
     let d = dia;
-    if (!d || !comVaga(d).length || (!diaManual && d !== dataAlvo && comVaga(dataAlvo).length)) d = comVaga(dataAlvo).length ? dataAlvo : (disp.dias.find((x) => x.horarios.length) || {}).data || null;
+    // Sem escolha manual fica sempre no dia pedido. Se a limpeza não cabe na janela entre hóspedes, não salta
+    // sozinho para outro dia (podia ter acréscimo de urgência): mostra o aviso e o cliente escolhe.
+    if (!diaManual) d = comVaga(dataAlvo).length ? dataAlvo : null;
+    else if (!d || !comVaga(d).length) d = null;
     if (d !== dia) setDia(d);
     const hs = d ? comVaga(d) : [];
     if (!hora || !hs.includes(hora) || d !== dia) {
@@ -128,33 +139,49 @@ export default function Reservar() {
   const prox = disp && disp.proxima;
   const proxTxt = prox ? `${prox.data === disp.hoje ? T.hoje : prox.data === somarDias(disp.hoje, 1) ? T.amanha : dataLonga(prox.data, lang)}, ${prox.hora}` : null;
 
+  // Nome de cada campo nas mensagens de erro (o servidor devolve a lista de campos com problema)
+  const nomeCampo = (k) => ({ nome: T.nome, contacto: T.err_contacto, email: T.email, telefone: T.telefone, zona: T.err_zona, morada: T.morada, nif: T.nif,
+    data: T.p_quando, inicio: T.horario_t, itens: T.err_vazio, aceite: T.err_aceite }[k] || k);
+  const mostrarErros = (lista) => {
+    setErros(lista);
+    const so = lista.filter((k) => ["contacto", "zona", "itens", "aceite"].includes(k));
+    const resto = lista.filter((k) => !so.includes(k)).map(nomeCampo);
+    setMsg({ tipo: "erro", txt: [...so.map(nomeCampo), resto.length ? `${T.err_campos} ${resto.join(", ")}.` : ""].filter(Boolean).join(" ") });
+  };
+  const mostrarErrosEIr = (lista) => { if (lista.includes("zona") || lista.includes("itens")) ir(1); setTimeout(() => mostrarErros(lista), 0); };
+
   async function marcar() {
     const e = [];
+    const email = dados.email.trim();
     if (dados.nome.trim().length < 2) e.push("nome");
-    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(dados.email.trim())) e.push("email");
-    if (dados.telefone.replace(/\D/g, "").length < 9) e.push("telefone");
+    if (!email && !dados.telefone) e.push("contacto");
+    if (email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) e.push("email");
+    if (dados.telefone && !e164Ok(dados.telefone)) e.push("telefone");
+    if (!local || foraZona) e.push("zona");
     if (dados.morada.trim().length < 6) e.push("morada");
     if (dados.nif && !/^\d{9}$/.test(dados.nif.replace(/\s/g, ""))) e.push("nif");
+    if (orc.vazio) e.push("itens");
     if (!dados.aceite) e.push("aceite");
-    setErros(e);
-    if (e.length) { setMsg({ tipo: "erro", txt: e.length === 1 && e[0] === "aceite" ? T.err_aceite : T.err_campos }); return; }
+    if (e.length) { mostrarErrosEIr(e); return; }
+    setErros([]);
     if (!dia || !hora) { ir(3); return; }
     setAEnviar(true); setMsg(null);
     try {
       const r = await fetch("/api/exp/reserva", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          lang, modo, casa, concelho, data: dia, inicio: hora, janela,
-          contacto: { nome: dados.nome, email: dados.email, telefone: dados.telefone, empresa: dados.empresa, nif: dados.nif.replace(/\s/g, "") },
+          lang, modo, casa, local, data: dia, inicio: hora, janela,
+          contacto: { nome: dados.nome, email, telefone: dados.telefone, empresa: dados.empresa, nif: dados.nif.replace(/\s/g, "") },
           alojamento: { nome: dados.aloj_nome, morada: dados.morada }, acesso: { tipo: dados.acesso_tipo, detalhe: dados.acesso_det },
-          observacoes: dados.obs, gestor: dados.gestor, pagamento: dados.pagamento, aceite: dados.aceite,
+          observacoes: dados.obs, gestor: dados.gestor, pagamento: disp && disp.online ? dados.pagamento : "depois", aceite: dados.aceite,
           teste: router.query.teste === "1", repetir: repetir && repetir.nr, rt: repetir && repetir.rt, c: repetir && repetir.c, t: repetir && repetir.t, do_ical: !!router.query.data,
         }),
       });
-      const j = await r.json();
+      const j = await r.json().catch(() => ({}));
       if (r.status === 409) { setMsg({ tipo: "erro", txt: T.err_horario }); setDisp(null); setHora(null); ir(3); setCasa((c) => ({ ...c })); return; }
-      if (!r.ok) { setErros(j.campos || []); setMsg({ tipo: "erro", txt: T.err_campos }); return; }
-      try { if (j.cliente) sessionStorage.setItem("mc-cliente", j.cliente); } catch {}
+      if (r.status === 400 && j.campos) { mostrarErrosEIr(j.campos); return; }
+      if (!r.ok) { setMsg({ tipo: "erro", txt: `${T.err_rede} (${r.status})` }); return; }
+      try { if (j.cliente) sessionStorage.setItem("mc-cliente", j.cliente); else sessionStorage.removeItem("mc-cliente"); } catch {}
       if (j.checkout_url) { window.location.href = j.checkout_url; return; }
       router.push(j.obrigado.replace(/^https?:\/\/[^/]+/, ""));
     } catch {
@@ -163,7 +190,6 @@ export default function Reservar() {
   }
 
   const passos = [T.p_casa, T.p_roupa, T.p_quando, T.p_dados];
-  const quartosTxt = (q) => (q === 0 ? "T0" : `${q}`);
 
   return (
     <Casca titulo={lang === "en" ? "Book a short-let turnover clean · Mary Cleans" : "Marcar limpeza de alojamento local · Mary Cleans"} descricao={T.hero_sub}>
@@ -204,7 +230,7 @@ export default function Reservar() {
                 {T.comecar} <span aria-hidden="true">→</span>
               </button>
               <p className="x-fraco" style={{ marginTop: 10, textAlign: "center" }}>
-                {T.l_limpeza} T1 {lang === "en" ? "from" : "desde"} {euro(PRECOS.casa.minutos_por_quartos["1"] * POR_MIN, lang)} + {T.resumo_iva}
+                {T.l_limpeza} T1 {lang === "en" ? "from" : "desde"} {euro(orcamento({ casa: CASA0 }).semIva, lang)} + {T.resumo_iva}
               </p>
             </div>
           </div>
@@ -215,9 +241,10 @@ export default function Reservar() {
               <p className="x-etq">{T.resumo_t}</p>
               <dl style={{ marginTop: 8, display: "grid", gap: 2 }}>
                 {[
-                  [T.ac_casa, `${nQuartos(casa.quartos, lang)} · ${nBanhos(casa.banhos, lang)}`],
-                  [T.camas_t, [[casa.camas.casal, T.cama_casal], [casa.camas.solteiro, T.cama_solteiro], [casa.camas.sofa, T.cama_sofa]].filter(([n]) => n).map(([n, k]) => `${n} ${k.toLowerCase()}`).join(", ") || "—"],
-                  [T.roupa_t, T[`roupa_${casa.roupa}`]],
+                  ...[["salas", T.salas], ["cozinhas", T.cozinhas], ["quartos", T.quartos], ["banhos", T.banhos], ["escadas", T.escadas]].filter(([k]) => casa[k] > 0).map(([k, rot]) => [rot, String(casa[k])]),
+                  ...(casa.camas.casal + casa.camas.solteiro + casa.camas.sofa ? [[T.camas_t, [[casa.camas.casal, T.cama_casal], [casa.camas.solteiro, T.cama_solteiro], [casa.camas.sofa, T.cama_sofa]].filter(([n]) => n).map(([n, k]) => `${n} ${k.toLowerCase()}`).join(", ")], [T.roupa_t, T[`roupa_${casa.roupa}`]]] : []),
+                  ...(descreverExtras(normalizarCasa(casa), lang) ? [[T.extras_t, descreverExtras(normalizarCasa(casa), lang)]] : []),
+                  ...(orc.local ? [[T.concelho, orc.local.local]] : []),
                   [modo === "checkout" ? T.data_saida : T.data_checkin, `${dataLonga(dataAlvo, lang)} · ${modo === "checkout" ? `${saida}${chegada ? ` → ${chegada}` : ""}` : `${T.hora_checkin.toLowerCase()} ${checkin}`}`],
                   [T.tempo_t, duracao(orc.minutos)],
                 ].map(([k, v]) => (
@@ -225,6 +252,7 @@ export default function Reservar() {
                 ))}
               </dl>
               <div className="x-total" style={{ borderTop: 0 }}><span style={{ fontWeight: 700 }}>{T.resumo_total} <span className="x-fraco">({lang === "en" ? "incl. VAT" : "com IVA"})</span></span><b>{euro(orc.total, lang)}</b></div>
+              {orc.linhas.some((l) => l.k === "minimo") ? <p className="x-fraco">{T.minimo_nota} {euro(PRECOS.minimo_visita, lang)} ({lang === "en" ? "before VAT" : "sem IVA"})</p> : null}
             </div>
           </div>
         </div>
@@ -249,27 +277,40 @@ export default function Reservar() {
             {passo === 1 && (
               <div style={{ marginTop: 20, display: "grid", gap: 12 }}>
                 <h2 className="x-h2">{T.p_casa}</h2>
-                <Contador rotulo={T.quartos} valor={casa.quartos} min={0} max={8} onChange={(v) => setCasa((c) => ({ ...c, quartos: v, banhos: Math.max(c.banhos, v >= 3 ? 2 : 1), camas: { ...c.camas, casal: Math.max(1, v) }, minutos: 0 }))} mostra={quartosTxt} />
-                <Contador rotulo={T.banhos} valor={casa.banhos} min={1} max={6} onChange={set("banhos")} />
+                {/* Todos iguais: − N +, rótulo curto e o preço por unidade / subtotal por baixo */}
+                {[["salas", T.salas, UN("salas"), 6], ["cozinhas", T.cozinhas, UN("cozinhas"), 4], ["quartos", T.quartos, UN("quartos"), 8], ["banhos", T.banhos, UN("banhos"), 6], ["escadas", T.escadas, ESC, 30]].map(([k, rot, un, max]) => (
+                  <Contador key={k} rotulo={rot} valor={casa[k]} min={0} max={max}
+                    onChange={k === "quartos" ? (v) => setCasa((c) => ({ ...c, quartos: v, camas: { ...c.camas, casal: Math.max(0, c.camas.casal + (v - c.quartos)) }, minutos: 0 })) : set(k)}
+                    sub={casa[k] ? `${casa[k]} × ${euro(un, lang)} = ${euro(casa[k] * un, lang)}` : `${euro(un, lang)} ${T.cada_un}${k === "escadas" ? ` · ${T.escadas_d}` : k === "quartos" ? ` · ${T.ajuda_quartos}` : ""}`} />
+                ))}
                 <p className="x-h3" style={{ marginTop: 8 }}>{T.camas_t}</p>
-                <Contador rotulo={T.cama_casal} valor={casa.camas.casal} min={0} max={10} onChange={setCama("casal")} />
-                <Contador rotulo={T.cama_solteiro} valor={casa.camas.solteiro} min={0} max={12} onChange={setCama("solteiro")} />
-                <Contador rotulo={T.cama_sofa} valor={casa.camas.sofa} min={0} max={4} onChange={setCama("sofa")} />
-                <div className="x-grid2" style={{ marginTop: 6 }}>
-                  <div><label className="x-lbl" htmlFor="f-m2">{T.m2}</label><input id="f-m2" className="x-in" inputMode="numeric" placeholder={T.m2_ph} value={casa.m2} onChange={(e) => set("m2")(e.target.value.replace(/\D/g, "").slice(0, 3))} /></div>
+                {[["casal", T.cama_casal], ["solteiro", T.cama_solteiro], ["sofa", T.cama_sofa]].map(([k, rot]) => (
+                  <Contador key={k} rotulo={rot} valor={casa.camas[k]} min={0} max={k === "sofa" ? 4 : 12} onChange={setCama(k)}
+                    sub={casa.camas[k] ? `${casa.camas[k]} × ${euro(CAMA(k), lang)} = ${euro(casa.camas[k] * CAMA(k), lang)}` : `${euro(CAMA(k), lang)} ${T.cada_un}`} />
+                ))}
+                <div style={{ marginTop: 6 }}>
+                  <label className="x-lbl" htmlFor="f-zona">{T.concelho}</label>
+                  <Zona valor={local} onChange={setLocal} lang={lang} erro={erros.includes("zona")} />
+                </div>
+                {orc.local ? <p className="x-fraco">{orc.linhas.find((l) => l.k === "deslocacao") ? `${T.l_deslocacao} ${orc.local.concelho === "Setúbal" ? "Azeitão" : orc.local.concelho}: ${euro(orc.linhas.find((l) => l.k === "deslocacao").v, lang)}` : T.deslocacao_incl}</p> : null}
+                {foraZona ? (
+                  <div className="x-aviso">{T.zona_outra_d} <a href="/contacto" style={{ fontWeight: 700, textDecoration: "underline" }}>{T.outros_cta}</a> · <a href={WHATSAPP(lang === "en" ? "Hello, I'd like a quote for a cleaning outside Lisbon." : "Olá, queria um orçamento para uma limpeza fora de Lisboa.")} target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>WhatsApp</a></div>
+                ) : null}
+                <div style={{ marginTop: 8 }} className="x-grid2">
                   <div>
-                    <label className="x-lbl" htmlFor="f-concelho">{T.concelho}</label>
-                    <select id="f-concelho" className="x-in" value={concelho} onChange={(e) => setConcelho(e.target.value)}>
-                      {CONCELHOS.map((c) => <option key={c.slug}>{c.nome}</option>)}
-                      <option value="Outro">{lang === "en" ? "Other" : "Outro"}</option>
-                    </select>
+                    <p className="x-h3">{T.incluido_t}</p>
+                    <ul style={{ marginTop: 8, display: "grid", gap: 6 }}>{T.incluido.map((x) => <li key={x} style={{ color: "var(--sub)" }}><span style={{ color: "var(--verde-t)" }}>✓</span> {x}</li>)}</ul>
+                  </div>
+                  <div>
+                    <p className="x-h3">{T.nao_incluido_t}</p>
+                    <ul style={{ marginTop: 8, display: "grid", gap: 6 }}>
+                      {[...T.nao_incluido, ...(PRECOS.roupa.lavandaria.ativo ? [] : [T.nao_incluido_lav])].map((x) => <li key={x} style={{ color: "var(--sub)" }}><span style={{ color: "var(--vermelho-t)" }}>✕</span> {x}</li>)}
+                    </ul>
                   </div>
                 </div>
-                <div style={{ marginTop: 8 }}>
-                  <p className="x-h3">{T.incluido_t}</p>
-                  <ul style={{ marginTop: 8, display: "grid", gap: 6 }}>{T.incluido.map((x) => <li key={x} style={{ color: "var(--sub)" }}><span style={{ color: "var(--verde)" }}>✓</span> {x}</li>)}</ul>
-                </div>
-                <button type="button" className="x-btn" style={{ marginTop: 8 }} onClick={() => ir(2)}>{T.continuar} →</button>
+                {orc.vazio ? <p className="x-aviso" role="status">{T.err_vazio}</p> : null}
+                {msg ? <p className={msg.tipo === "erro" ? "x-erro-msg" : "x-ok"} role="alert">{msg.txt}</p> : null}
+                <button type="button" className="x-btn" style={{ marginTop: 8 }} disabled={orc.vazio || foraZona} onClick={() => ir(2)}>{T.continuar} →</button>
               </div>
             )}
 
@@ -279,16 +320,34 @@ export default function Reservar() {
                 <div role="radiogroup" aria-label={T.roupa_t} style={{ display: "grid", gap: 10 }}>
                   <Opcao ativo={casa.roupa === "fornecida"} onClick={() => set("roupa")("fornecida")} titulo={T.roupa_fornecida} desc={T.roupa_fornecida_d} />
                   {PRECOS.roupa.lavandaria.ativo && (
-                    <Opcao ativo={casa.roupa === "lavandaria"} onClick={() => set("roupa")("lavandaria")} titulo={T.roupa_lavandaria} desc={T.roupa_lavandaria_d} extra={<span className="x-chip">{euro(PRECOS.roupa.lavandaria.por_jogo, lang)}</span>} />
+                    <Opcao ativo={casa.roupa === "lavandaria"} onClick={() => set("roupa")("lavandaria")} titulo={T.roupa_lavandaria} desc={T.roupa_lavandaria_d} extra={<span className="x-chip">{euro(PRECOS.roupa.lavandaria.por_jogo, lang)} {T.cada}</span>} />
                   )}
                   <Opcao ativo={casa.roupa === "nenhuma"} onClick={() => set("roupa")("nenhuma")} titulo={T.roupa_nenhuma} desc={T.roupa_nenhuma_d} />
                 </div>
+                {casa.roupa === "lavandaria" ? (
+                  <Contador rotulo={T.jogos_t} valor={normalizarCasa(casa).jogos} min={0} max={30} onChange={set("jogos")}
+                    sub={`${normalizarCasa(casa).jogos} × ${euro(PRECOS.roupa.lavandaria.por_jogo, lang)} = ${euro(normalizarCasa(casa).jogos * PRECOS.roupa.lavandaria.por_jogo, lang)}`} />
+                ) : null}
                 <p className="x-h3" style={{ marginTop: 8 }}>{T.extras_t}</p>
-                <Opcao role="checkbox" ativo={casa.janelas} onClick={() => set("janelas")(!casa.janelas)} titulo={T.extra_janelas} extra={<span className="x-chip">+{euro(PRECOS.extras.janelas.minutos[String(Math.min(casa.quartos, 4))] * POR_MIN, lang)}</span>} />
-                <Opcao role="checkbox" ativo={casa.varanda} onClick={() => set("varanda")(!casa.varanda)} titulo={T.extra_varanda} extra={<span className="x-chip">+{euro(PRECOS.extras.varanda.minutos * POR_MIN, lang)}</span>} />
+                <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                  <span style={{ fontWeight: 600 }}>{T.vidros_t}:</span>
+                  <span className="x-seg" role="group" aria-label={T.vidros_t}>
+                    <button type="button" aria-pressed={casa.vidros_modo === "dentro"} onClick={() => set("vidros_modo")("dentro")}>{T.vidros_dentro}</button>
+                    <button type="button" aria-pressed={casa.vidros_modo !== "dentro"} onClick={() => set("vidros_modo")("ambos")}>{T.vidros_ambos}</button>
+                  </span>
+                </div>
+                {[["janelas", T.extra_janelas, PRECOS.extras.janelas.min_trabalho[casa.vidros_modo === "dentro" ? "dentro" : "ambos"], 60],
+                  ["portas", T.extra_portas, PRECOS.extras.portas_vidro.min_trabalho[casa.vidros_modo === "dentro" ? "dentro" : "ambos"], 20],
+                  ["varandas", T.extra_varanda, PRECOS.extras.varandas.min_trabalho, 10]].map(([k, rot, min, max]) => {
+                  const un = (min * PRECOS.hora_trabalho) / 60;
+                  return (
+                    <Contador key={k} rotulo={rot} valor={casa[k] || 0} min={0} max={max} onChange={set(k)}
+                      sub={casa[k] ? `${casa[k]} × ${euro(un, lang)} = ${euro(subtotal[k] || 0, lang)}` : `${euro(un, lang)} ${T.cada}`} />
+                  );
+                })}
                 <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
                   <button type="button" className="x-btn2" onClick={() => ir(1)}>← {T.voltar}</button>
-                  <button type="button" className="x-btn" style={{ flex: 1 }} onClick={() => ir(3)}>{T.continuar} →</button>
+                  <button type="button" className="x-btn" style={{ flex: 1 }} disabled={orc.vazio} onClick={() => ir(3)}>{T.continuar} →</button>
                 </div>
               </div>
             )}
@@ -360,12 +419,13 @@ export default function Reservar() {
                 <h2 className="x-h2">{T.p_dados}</h2>
                 <div className="x-grid2">
                   <div><label className="x-lbl" htmlFor="f-nome">{T.nome}</label><input autoComplete="name" {...campo("nome")} /></div>
-                  <div><label className="x-lbl" htmlFor="f-telefone">{T.telefone}</label><input type="tel" autoComplete="tel" placeholder="+351 9xx xxx xxx" {...campo("telefone")} /></div>
-                  <div><label className="x-lbl" htmlFor="f-email">{T.email}</label><input type="email" autoComplete="email" {...campo("email")} /></div>
+                  <div><label className="x-lbl" htmlFor="f-telefone">{T.telefone}</label><Telefone valor={dados.telefone} onChange={(v) => setDados((d) => ({ ...d, telefone: v }))} lang={lang} erro={erros.includes("telefone") || erros.includes("contacto")} rotulo={T.telefone} /></div>
+                  <div><label className="x-lbl" htmlFor="f-email">{T.email}</label><input type="email" autoComplete="email" {...campo("email")} className={`x-in${erros.includes("email") || erros.includes("contacto") ? " x-erro" : ""}`} /></div>
                   <div><label className="x-lbl" htmlFor="f-empresa">{T.empresa}</label><input autoComplete="organization" {...campo("empresa")} /></div>
                   <div><label className="x-lbl" htmlFor="f-aloj_nome">{T.aloj_nome}</label><input placeholder={T.aloj_nome_ph} {...campo("aloj_nome")} /></div>
                   <div><label className="x-lbl" htmlFor="f-nif">{T.nif}</label><input inputMode="numeric" {...campo("nif")} /></div>
                 </div>
+                <p className="x-fraco" style={{ marginTop: -6 }}>{T.contacto_d}</p>
                 <div><label className="x-lbl" htmlFor="f-morada">{T.morada}</label><input autoComplete="street-address" placeholder={T.morada_ph} {...campo("morada")} /></div>
                 <div>
                   <p className="x-lbl">{T.acesso_t}</p>
@@ -387,19 +447,21 @@ export default function Reservar() {
                   <p className="x-lbl">{T.pagamento_t}</p>
                   <div role="radiogroup" aria-label={T.pagamento_t} style={{ display: "grid", gap: 8 }}>
                     <Opcao ativo={dados.pagamento === "depois"} onClick={() => setDados((d) => ({ ...d, pagamento: "depois" }))} titulo={T.pag_depois} desc={T.pag_depois_d} />
-                    <Opcao ativo={dados.pagamento === "online"} disabled={!(disp && disp.online)} onClick={() => setDados((d) => ({ ...d, pagamento: "online" }))} titulo={T.pag_online} desc={T.pag_online_d}
-                      extra={disp && disp.online ? null : <span className="x-chip a">{T.pag_breve}</span>} />
+                    {/* pagamento online só aparece quando está ligado (MC_PAGAMENTO_ONLINE + chave Stripe) */}
+                    {disp && disp.online ? (
+                      <Opcao ativo={dados.pagamento === "online"} onClick={() => setDados((d) => ({ ...d, pagamento: "online" }))} titulo={T.pag_online} desc={T.pag_online_d} />
+                    ) : null}
                   </div>
                 </div>
                 <label style={{ display: "flex", gap: 10, alignItems: "flex-start", cursor: "pointer" }} className={erros.includes("aceite") ? "x-erro-msg" : ""}>
-                  <input type="checkbox" checked={dados.aceite} onChange={(e) => setDados((d) => ({ ...d, aceite: e.target.checked }))} style={{ width: 22, height: 22, marginTop: 2, accentColor: "#51c7f4" }} />
+                  <input type="checkbox" checked={dados.aceite} onChange={(e) => setDados((d) => ({ ...d, aceite: e.target.checked }))} style={{ width: 22, height: 22, marginTop: 2, accentColor: "#1b7099" }} />
                   <span><Link href="/privacidade" style={{ textDecoration: "underline" }} target="_blank">{T.aceite}</Link></span>
                 </label>
                 {msg ? <p className={msg.tipo === "erro" ? "x-erro-msg" : "x-ok"} role="alert">{msg.txt}</p> : null}
                 <div style={{ display: "flex", gap: 10 }}>
                   <button type="button" className="x-btn2" onClick={() => ir(3)}>← {T.voltar}</button>
                   <button type="submit" className="x-btn" style={{ flex: 1 }} disabled={aEnviar}>
-                    {aEnviar ? T.reservando : `${dados.pagamento === "online" ? T.pagar_marcar : T.reservar} · ${euro(orc.total, lang)}`}
+                    {aEnviar ? T.reservando : `${dados.pagamento === "online" && disp && disp.online ? T.pagar_marcar : T.reservar} · ${euro(orc.total, lang)}`}
                   </button>
                 </div>
               </form>
@@ -445,7 +507,7 @@ export default function Reservar() {
           <div style={{ fontWeight: 800, fontSize: 22 }}>{euro(orc.total, lang)}</div>
           <div className="x-fraco" style={{ fontSize: 13 }}>{duracao(orc.minutos)} · {dia && hora ? `${dataLonga(dia, lang)} ${hora}` : T.resumo_t}</div>
         </div>
-        <button type="button" className="x-btn" style={{ minHeight: 48 }} disabled={aEnviar || (passo === 3 && !hora)} onClick={() => (!comecou ? ir(passo) : passo < 4 ? ir(passo + 1) : marcar())}>
+        <button type="button" className="x-btn" style={{ minHeight: 48 }} disabled={aEnviar || (comecou && orc.vazio) || (comecou && passo === 1 && foraZona) || (passo === 3 && !hora)} onClick={() => (!comecou ? ir(passo) : passo < 4 ? ir(passo + 1) : marcar())}>
           {!comecou ? T.continuar : passo < 4 ? T.continuar : T.reservar}
         </button>
       </div>

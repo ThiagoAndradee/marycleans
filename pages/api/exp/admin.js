@@ -52,7 +52,7 @@ export default async function handler(req, res) {
   if (q.acao === "estado") {
     if (!Pd.TODOS.includes(d.estado)) return enviarJSON(res, 400, { erro: "estado" });
     if (d.mensagem !== undefined) p.mensagem_cliente = txt(d.mensagem, 1000);
-    if (Pd.mudarEstado(p, d.estado) && d.mail !== false && d.estado !== "recebido") mail = await M.enviarRegisto(p, `cliente_${d.estado}`, p.contacto.email, M.vEstado(p, base));
+    if (Pd.mudarEstado(p, d.estado) && d.mail !== false && d.estado !== "recebido" && p.contacto.email) mail = await M.enviarRegisto(p, `cliente_${d.estado}`, p.contacto.email, M.vEstado(p, base));
   } else if (q.acao === "pago") {
     p.pagamento = { ...p.pagamento, estado: "pago", em: new Date().toISOString() };
   } else if (q.acao === "nota") {

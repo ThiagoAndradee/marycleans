@@ -23,12 +23,12 @@ export default async function handler(req, res) {
   for (const e of idx) {
     const p = await Pd.carregar(e.nr);
     if (!p) continue;
-    if (["confirmado", "agendado", "recebido"].includes(p.estado) && p.data === amanha && !jaMandou(p, "lembrete")) {
+    if (p.contacto.email && ["confirmado", "agendado", "recebido"].includes(p.estado) && p.data === amanha && !jaMandou(p, "lembrete")) {
       feito.push({ nr: p.nr, tipo: "lembrete", estado: await M.enviarRegisto(p, "lembrete", p.contacto.email, M.vLembrete(p, base)) });
       await Pd.guardar(p);
     }
     const quando = (p.historico.find((h) => h.estado === "feito") || {}).em;
-    if (p.estado === "feito" && !p.avaliacao && quando && Date.now() - Date.parse(quando) > 2 * 3600e3 && !jaMandou(p, "avaliacao")) {
+    if (p.contacto.email && p.estado === "feito" && !p.avaliacao && quando && Date.now() - Date.parse(quando) > 2 * 3600e3 && !jaMandou(p, "avaliacao")) {
       feito.push({ nr: p.nr, tipo: "avaliacao", estado: await M.enviarRegisto(p, "avaliacao", p.contacto.email, M.vAvaliacao(p, base)) });
       await Pd.guardar(p);
     }

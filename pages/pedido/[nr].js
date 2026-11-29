@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import Link from "next/link";
 import Casca, { useLang } from "../../components/exp/Casca";
 import Resumo from "../../components/exp/Resumo";
-import { t, dataLonga, nQuartos, nBanhos } from "../../lib/exp/textos";
+import { t, dataLonga, descrever, descreverExtras } from "../../lib/exp/textos";
 import { duracao } from "../../lib/exp/calculo";
 import { WHATSAPP } from "../../lib/negocio";
 
@@ -48,7 +48,7 @@ export default function Pedido() {
           <div>
             <p className="x-etq">{T.ac_t} {p.nr}{p.teste ? " · TESTE" : ""}</p>
             <h1 className="x-h2" style={{ marginTop: 8 }}>{dataLonga(p.data, lang)} · {p.inicio}–{p.fim}</h1>
-            <p className="x-sub">{p.alojamento.nome ? `${p.alojamento.nome} · ` : ""}{p.alojamento.morada}, {p.alojamento.concelho}</p>
+            <p className="x-sub">{p.alojamento.nome ? `${p.alojamento.nome} · ` : ""}{p.alojamento.morada}{p.alojamento.bairro ? `, ${p.alojamento.bairro}` : ""}{p.alojamento.concelho && p.alojamento.concelho !== p.alojamento.bairro ? `, ${p.alojamento.concelho}` : ""}</p>
           </div>
           <span className={`x-chip ${p.estado === "feito" ? "v" : p.estado === "cancelado" ? "r" : ""}`} style={{ fontSize: 16, padding: "10px 16px" }}>{T[`e_${p.estado}`]}</span>
         </div>
@@ -126,9 +126,9 @@ export default function Pedido() {
           <aside className="x-card">
             <p className="x-etq">{T.ac_casa}</p>
             <p style={{ marginTop: 8, color: "var(--sub)", lineHeight: 1.6 }}>
-              {nQuartos(c.quartos, lang)} · {nBanhos(c.banhos, lang)}<br />
-              {T.camas_t}: {c.camas.casal} {T.cama_casal.toLowerCase()}, {c.camas.solteiro} {T.cama_solteiro.toLowerCase()}{c.camas.sofa ? `, ${c.camas.sofa} ${T.cama_sofa.toLowerCase()}` : ""}<br />
-              {T[`roupa_${c.roupa}`]}{c.janelas ? ` · ${T.extra_janelas}` : ""}{c.varanda ? ` · ${T.extra_varanda}` : ""}<br />
+              {descrever(c, lang)}<br />
+              {c.camas.casal + c.camas.solteiro + c.camas.sofa ? <>{T.camas_t}: {c.camas.casal} {T.cama_casal.toLowerCase()}, {c.camas.solteiro} {T.cama_solteiro.toLowerCase()}{c.camas.sofa ? `, ${c.camas.sofa} ${T.cama_sofa.toLowerCase()}` : ""}</> : null}<br />
+              {T[`roupa_${c.roupa}`]}{descreverExtras(c, lang) ? ` · ${descreverExtras(c, lang)}` : ""}<br />
               {T.tempo_t}: {duracao(p.preco.minutos)}
             </p>
             <p className="x-etq" style={{ marginTop: 18 }}>{T.ac_preco}</p>

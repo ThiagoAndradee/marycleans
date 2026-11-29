@@ -1,7 +1,8 @@
 // POST /api/exp/reserva: cria o pedido. O preço e o horário são recalculados aqui (o browser só mostra).
 // Pagamento: "depois" (transferência) sempre; "online" (Stripe: MB WAY e cartão) só com MC_PAGAMENTO_ONLINE=1 e chave.
 import PRECOS from "../../../data/precos.json";
-import { orcamento, horariosDoDia, agoraLisboa, hm, paraMin, normalizarCasa } from "../../../lib/exp/calculo";
+import { orcamento, horariosDoDia, agoraLisboa, hm, paraMin, normalizarCasa, acharLocal, temAlgo } from "../../../lib/exp/calculo";
+import { e164Ok } from "../../../lib/exp/paises";
 import * as Pd from "../../../lib/exp/pedidos";
 import * as M from "../../../lib/exp/mail";
 import * as Pg from "../../../lib/exp/pagamento";
@@ -18,18 +19,23 @@ export default async function handler(req, res) {
   // Cliente recorrente a repetir (link da área de cliente)
   const clienteAuth = d.c ? await Pd.carregarCliente(d.c, d.t) : null;
 
-  const contacto = { nome: txt(d.contacto?.nome, 120), email: txt(d.contacto?.email, 200).toLowerCase(), telefone: txt(d.contacto?.telefone, 40), empresa: txt(d.contacto?.empresa, 120), nif: txt(d.contacto?.nif, 20) };
-  const concelho = PRECOS.deslocacao.incluida.includes(d.concelho) ? d.concelho : txt(d.concelho, 60) || "Lisboa";
-  const alojamento = { nome: txt(d.alojamento?.nome, 80), morada: txt(d.alojamento?.morada, 240), concelho };
+  // Contacto: telemóvel (E.164) OU e-mail, pelo menos um.
+  const contacto = { nome: txt(d.contacto?.nome, 120), email: txt(d.contacto?.email, 200).toLowerCase(), telefone: txt(d.contacto?.telefone, 20).replace(/[^\d+]/g, ""), empresa: txt(d.contacto?.empresa, 120), nif: txt(d.contacto?.nif, 20).replace(/\s/g, "") };
+  // Zona: só Lisboa e Margem Sul (data/zonas.json). Fora da lista não se marca online.
+  const loc = acharLocal(d.local);
+  const alojamento = { nome: txt(d.alojamento?.nome, 80), morada: txt(d.alojamento?.morada, 240), bairro: loc ? loc.local : "", concelho: loc ? loc.concelho : "", zona: loc ? loc.zona : "" };
   const acesso = { tipo: ACESSOS.includes(d.acesso?.tipo) ? d.acesso.tipo : "depois", detalhe: txt(d.acesso?.detalhe, 500) };
   const campos = [];
   if (contacto.nome.length < 2) campos.push("nome");
-  if (!emailOk(contacto.email)) campos.push("email");
-  if (contacto.telefone.replace(/\D/g, "").length < 9) campos.push("telefone");
+  if (!contacto.email && !contacto.telefone) campos.push("contacto");
+  if (contacto.email && !emailOk(contacto.email)) campos.push("email");
+  if (contacto.telefone && !e164Ok(contacto.telefone)) campos.push("telefone");
+  if (!loc) campos.push("zona");
   if (alojamento.morada.length < 6) campos.push("morada");
-  if (contacto.nif && !/^\d{9}$/.test(contacto.nif.replace(/\s/g, ""))) campos.push("nif");
+  if (contacto.nif && !/^\d{9}$/.test(contacto.nif)) campos.push("nif");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.data || "") || d.data < agora.data) campos.push("data");
   if (paraMin(d.inicio) == null) campos.push("inicio");
+  if (!temAlgo(normalizarCasa(d.casa))) campos.push("itens");
   if (!d.aceite) campos.push("aceite");
   if (campos.length) return enviarJSON(res, 400, { erro: "campos", campos });
 
@@ -42,7 +48,7 @@ export default async function handler(req, res) {
   }
 
   const casa = normalizarCasa(d.casa);
-  const preco = orcamento({ casa, data: d.data, concelho }, PRECOS, agora);
+  const preco = orcamento({ casa, data: d.data, local: loc.local }, PRECOS, agora);
 
   // O horário ainda está livre? (com a janela entre hóspedes, se houver)
   const janela = d.janela?.dia === d.data ? { de: paraMin(d.janela?.saida), ate: paraMin(d.janela?.chegada) } : {};
@@ -66,12 +72,12 @@ export default async function handler(req, res) {
   };
 
   // Cliente: anexar pelo e-mail. O link da área só aparece na página se o cliente for novo ou vier autenticado.
-  const novo = !clienteAuth;
-  const cl = clienteAuth || (await Pd.clientePorEmail(contacto.email, contacto));
-  const eraNovo = novo && cl.pedidos.length === 0;
-  p.cliente = cl.id;
-  Pd.registarAlojamento(cl, p);
-  await Pd.guardarCliente(cl);
+  // Sem e-mail não há área de cliente (o acesso é pelo link do pedido) e a Mary confirma por telefone/WhatsApp.
+  const cl = clienteAuth || (contacto.email ? await Pd.clientePorEmail(contacto.email, contacto) : null);
+  const eraNovo = !clienteAuth && cl && cl.pedidos.length === 0;
+  p.cliente = cl ? cl.id : null;
+  p.contactar_por = contacto.email ? "email" : "telefone";
+  if (cl) { Pd.registarAlojamento(cl, p); await Pd.guardarCliente(cl); }
   await Pd.guardar(p);
 
   const base = Pd.base(req);
@@ -84,11 +90,11 @@ export default async function handler(req, res) {
   }
   // Mary sabe sempre na hora. Cliente: já, se não for pagar online (aí vai com o webhook).
   await M.enviarRegisto(p, "interno_novo", process.env.MC_MAIL_INTERNO || "contact@beabstracto.com", M.vInterno(p, base));
-  if (!checkout) await M.enviarRegisto(p, "cliente_confirmacao", contacto.email, M.vConfirmacao(p, base, cl));
+  if (!checkout && contacto.email) await M.enviarRegisto(p, "cliente_confirmacao", contacto.email, M.vConfirmacao(p, base, cl));
   await Pd.guardar(p);
 
   enviarJSON(res, 200, {
     nr: p.nr, token: p.token, checkout_url: checkout, obrigado: Pd.linkObrigado(base, p),
-    cliente: eraNovo || clienteAuth ? Pd.linkCliente(base, cl, lang) : null,
+    cliente: cl && (eraNovo || clienteAuth) ? Pd.linkCliente(base, cl, lang) : null,
   });
 }

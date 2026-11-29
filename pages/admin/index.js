@@ -2,7 +2,7 @@
 // Entra com a chave do painel (MC_ADMIN_SECRET), guardada só nesta sessão do browser.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Casca from "../../components/exp/Casca";
-import { dataLonga } from "../../lib/exp/textos";
+import { dataLonga, descrever, descreverExtras } from "../../lib/exp/textos";
 import { euro, duracao, agoraLisboa, somarDias, paraMin, PRECOS } from "../../lib/exp/calculo";
 
 // cor da bolinha/bloco (fundo claro, texto escuro por cima)
@@ -164,11 +164,12 @@ export default function Admin() {
                   {itens.map((x) => (
                     <button key={x.nr} type="button" className="x-kcard" onClick={() => abrir(x.nr)}>
                       <span style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><b>{dataLonga(x.data)} · {x.inicio}</b><b>{euro(x.total)}</b></span>
-                      <span className="x-fraco" style={{ display: "block", marginTop: 4 }}>{x.alojamento} · {x.concelho}</span>
-                      <span className="x-fraco" style={{ display: "block" }}>{x.empresa || x.nome} · T{x.quartos}</span>
+                      <span className="x-fraco" style={{ display: "block", marginTop: 4 }}>{x.alojamento} · {x.bairro || x.concelho}</span>
+                      <span className="x-fraco" style={{ display: "block" }}>{x.empresa || x.nome} · {x.resumo || `T${x.quartos}`}</span>
                       <span style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
                         {x.teste ? <span className="x-chip r">teste</span> : null}
                         {!x.acesso ? <span className="x-chip a">sem acesso</span> : null}
+                        {x.sem_email ? <span className="x-chip">contactar por telefone</span> : null}
                         {x.pago ? <span className="x-chip v">pago</span> : null}
                       </span>
                     </button>
@@ -261,19 +262,23 @@ export default function Admin() {
             <p className="x-fraco" style={{ marginTop: 4 }}>{PRECOS.hora_trabalho} € por hora de trabalho · mínimo {euro(PRECOS.minimo_visita)} · valores sem IVA. Ficheiro: data/precos.json</p>
             <div style={{ overflowX: "auto", marginTop: 12 }}>
               <table style={{ color: "var(--sub)" }}>
-                <thead><tr><th style={{ color: "var(--fraco)" }}>Casa</th><th style={{ color: "var(--fraco)" }}>Tempo na casa</th><th style={{ color: "var(--fraco)" }}>Preço</th></tr></thead>
-                <tbody>{Object.entries(PRECOS.casa.minutos_por_quartos).map(([q, m]) => (
-                  <tr key={q}><td style={{ borderColor: "var(--linha)" }}>{q === "0" ? "T0" : `T${q}`}</td><td style={{ borderColor: "var(--linha)" }}>{duracao(m)}</td><td style={{ borderColor: "var(--linha)" }}>{euro((m * PRECOS.hora_trabalho * PRECOS.pessoas_por_visita) / 60)}</td></tr>
+                <thead><tr><th style={{ color: "var(--fraco)" }}>Por unidade</th><th style={{ color: "var(--fraco)" }}>Minutos no local</th><th style={{ color: "var(--fraco)" }}>Preço</th></tr></thead>
+                <tbody>{[["Sala", PRECOS.casa.unidades.salas], ["Cozinha", PRECOS.casa.unidades.cozinhas], ["Quarto", PRECOS.casa.unidades.quartos], ["Casa de banho", PRECOS.casa.unidades.banhos],
+                  ["Cama de casal ou solteiro (troca de roupa)", PRECOS.casa.camas.casal], ["Sofá-cama", PRECOS.casa.camas.sofa]].map(([n, m]) => (
+                  <tr key={n}><td style={{ borderColor: "var(--linha)" }}>{n}</td><td style={{ borderColor: "var(--linha)" }}>{m} min</td><td style={{ borderColor: "var(--linha)" }}>{euro((m * PRECOS.hora_trabalho * PRECOS.pessoas_por_visita) / 60)}</td></tr>
                 ))}</tbody>
               </table>
             </div>
+            <p className="x-fraco" style={{ marginTop: 8 }}>Exemplos (1 sala, 1 cozinha, camas de casal): T0 30 €, T1 40 €, T2 50 €, T3 com 2 casas de banho 67,50 €, T4 com 2 casas de banho 77,50 €.</p>
             <p className="x-h3" style={{ marginTop: 18 }}>A validar com a Mary</p>
             <ul style={{ marginTop: 8, display: "grid", gap: 6, color: "var(--sub)" }}>
-              <li>• Casa de banho a mais: +{PRECOS.casa.por_banho_extra} min · cama a mais: +{PRECOS.casa.por_cama_extra} min · sofá-cama: +{PRECOS.casa.por_sofa_cama} min</li>
+              <li>• Minutos por sala, cozinha, quarto, casa de banho e cama (tabela acima)</li>
+              <li>• Escadas: {euro(PRECOS.escadas.min_trabalho_por_andar * PRECOS.hora_trabalho / 60)} por andar</li>
+              <li>• Janelas: {euro(PRECOS.extras.janelas.min_trabalho.dentro / 4)} só por dentro, {euro(PRECOS.extras.janelas.min_trabalho.ambos / 4)} por dentro e por fora · portas de vidro: {euro(PRECOS.extras.portas_vidro.min_trabalho.dentro / 4)} / {euro(PRECOS.extras.portas_vidro.min_trabalho.ambos / 4)} · varanda: {euro(PRECOS.extras.varandas.min_trabalho / 4)} cada</li>
               <li>• Lavandaria parceira: {euro(PRECOS.roupa.lavandaria.por_jogo)} por jogo (hoje a Mary não lava)</li>
-              <li>• Vidros: +{PRECOS.extras.janelas.minutos["2"]} min num T2 · Varanda: +{PRECOS.extras.varanda.minutos} min</li>
+              <li>• Deslocação: Lisboa incluída · Almada e Seixal {euro(PRECOS.deslocacao.zonas.almada)} · Barreiro e Moita {euro(PRECOS.deslocacao.zonas.barreiro)} · Quinta do Conde e Azeitão {euro(PRECOS.deslocacao.zonas.azeitao)}</li>
+              <li>• Valor mínimo por visita: {euro(PRECOS.minimo_visita)}</li>
               <li>• Marcação para amanhã +{PRECOS.urgencia.amanha * 100}% · para hoje +{PRECOS.urgencia.hoje * 100}%</li>
-              <li>• Casa maior do que o normal para a tipologia: preço sobe na proporção dos m²</li>
               <li>• Confirmar cada pedido em até {PRECOS.confirmacao.horas} horas (8h às 20h) · IVA 23%</li>
             </ul>
           </div>
@@ -294,15 +299,15 @@ export default function Admin() {
 
             <div className="x-card" style={{ marginTop: 14, padding: 16, lineHeight: 1.6 }}>
               <b>{aberto.alojamento.nome || "Alojamento"}</b><br />
-              <span className="x-fraco">{aberto.alojamento.morada}, {aberto.alojamento.concelho}</span><br />
+              <span className="x-fraco">{aberto.alojamento.morada}, {aberto.alojamento.bairro || aberto.alojamento.concelho}{aberto.alojamento.bairro && aberto.alojamento.concelho !== aberto.alojamento.bairro ? ` (${aberto.alojamento.concelho})` : ""}</span><br />
               <a href={`https://maps.google.com/?q=${encodeURIComponent(aberto.alojamento.morada + ", " + aberto.alojamento.concelho)}`} target="_blank" rel="noreferrer" style={{ color: "var(--azul)" }}>Abrir no mapa</a>
               <hr style={{ borderColor: "var(--linha)", margin: "10px 0" }} />
               <b>{aberto.contacto.nome}</b>{aberto.contacto.empresa ? ` · ${aberto.contacto.empresa}` : ""}<br />
-              <a href={`tel:${aberto.contacto.telefone}`} style={{ color: "var(--azul)" }}>{aberto.contacto.telefone}</a> · {aberto.contacto.email}{aberto.contacto.nif ? ` · NIF ${aberto.contacto.nif}` : ""}
+              {aberto.contacto.telefone ? <><a href={`tel:${aberto.contacto.telefone}`} style={{ color: "var(--azul-t)" }}>{aberto.contacto.telefone}</a> · <a href={`https://wa.me/${aberto.contacto.telefone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" style={{ color: "var(--azul-t)" }}>WhatsApp</a></> : "sem telemóvel"} · {aberto.contacto.email || <b>sem e-mail: confirmar por telefone ou WhatsApp</b>}{aberto.contacto.nif ? ` · NIF ${aberto.contacto.nif}` : ""}
               <hr style={{ borderColor: "var(--linha)", margin: "10px 0" }} />
-              T{aberto.casa.quartos} · {aberto.casa.banhos} casa(s) de banho · camas: {aberto.casa.camas.casal} casal, {aberto.casa.camas.solteiro} solteiro, {aberto.casa.camas.sofa} sofá-cama<br />
-              Roupa: {ROUPA[aberto.casa.roupa]}{aberto.casa.janelas ? " · vidros" : ""}{aberto.casa.varanda ? " · varanda" : ""}<br />
-              Tempo na casa: {duracao(aberto.preco.minutos)}{aberto.janela && aberto.janela.chegada ? ` · próximo hóspede chega às ${aberto.janela.chegada}` : ""}
+              {descrever(aberto.casa)} · camas: {aberto.casa.camas.casal} casal, {aberto.casa.camas.solteiro} solteiro, {aberto.casa.camas.sofa} sofá-cama<br />
+              Roupa: {ROUPA[aberto.casa.roupa]}{descreverExtras(aberto.casa) ? ` · ${descreverExtras(aberto.casa)}` : ""}<br />
+              Tempo no local: {duracao(aberto.preco.minutos)}{aberto.janela && aberto.janela.chegada ? ` · próximo hóspede chega às ${aberto.janela.chegada}` : ""}
               {aberto.observacoes ? <><br />Obs.: {aberto.observacoes}</> : null}
             </div>
 

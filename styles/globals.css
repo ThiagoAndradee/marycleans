@@ -214,3 +214,32 @@
 .exp .x-quando .x-quando-data { grid-column: 1 / -1; }
 .exp .x-quando:not(.tres) .x-quando-data { grid-column: auto; }
 @media (min-width: 640px) { .exp .x-quando.tres { grid-template-columns: 1.3fr 1fr 1fr; } .exp .x-quando .x-quando-data { grid-column: auto; } }
+/* telemóvel com seletor de país */
+.exp .x-tel { position: relative; display: flex; align-items: stretch; min-height: 50px; border: 1px solid var(--linha2); border-radius: 12px; background: #fff; }
+.exp .x-tel:focus-within { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(43,142,180,.2); }
+.exp .x-tel[data-erro] { border-color: var(--vermelho-t); }
+.exp .x-tel-pais { display: flex; align-items: center; gap: 6px; padding: 0 10px 0 12px; border: 0; border-right: 1px solid var(--linha); background: var(--card2); border-radius: 12px 0 0 12px; font-weight: 700; color: var(--txt); cursor: pointer; }
+.exp .x-tel-num { flex: 1; min-width: 0; border: 0; background: transparent; padding: 12px 36px 12px 12px; font-size: 1rem; color: var(--txt); letter-spacing: .02em; }
+.exp .x-tel-num:focus { outline: none; }
+.exp .x-tel-ok { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #1f9e74; font-weight: 800; }
+.exp .x-tel-fundo { display: none; }
+.exp .x-tel-lista { position: absolute; z-index: 70; top: calc(100% + 6px); left: 0; width: min(360px, 92vw); background: #fff; border: 1px solid var(--linha); border-radius: 16px; box-shadow: 0 24px 60px -20px rgba(15,39,51,.35); padding: 10px; }
+.exp .x-tel-lista ul, .exp .x-zona-lista { list-style: none; margin: 8px 0 0; padding: 0; max-height: 300px; overflow-y: auto; }
+.exp .x-tel-lista li, .exp .x-zona-lista li[role=option] { display: flex; align-items: center; gap: 10px; padding: 10px 10px; border-radius: 10px; cursor: pointer; }
+.exp .x-tel-lista li.ativo, .exp .x-zona-lista li.ativo { background: var(--azul-f); }
+.exp .x-tel-lista li[aria-selected=true], .exp .x-zona-lista li[aria-selected=true] { font-weight: 700; color: var(--azul-t); }
+.exp .x-tel-pega { display: none; }
+@media (max-width: 639px) {
+  .exp .x-tel-fundo { display: block; position: fixed; inset: 0; z-index: 69; background: rgba(15,39,51,.35); }
+  .exp .x-tel-lista { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: 100%; border-radius: 20px 20px 0 0; padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .exp .x-tel-lista ul { max-height: 55vh; }
+  .exp .x-tel-pega { display: block; width: 44px; height: 5px; border-radius: 9px; background: var(--linha2); margin: 2px auto 10px; }
+}
+/* zona com busca */
+.exp .x-zona-lista { position: absolute; z-index: 65; left: 0; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--linha); border-radius: 14px; box-shadow: 0 24px 60px -20px rgba(15,39,51,.35); padding: 6px; max-height: 320px; margin: 0; }
+.exp .x-zona-grupo { padding: 10px 10px 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--azul-t); }
+.exp .x-zona-lista li.outra { border-top: 1px solid var(--linha); margin-top: 6px; color: var(--sub); }
+.exp .x-sub-item { font-size: .85rem; color: var(--fraco); font-weight: 500; display: block; }
+.exp .x-seg { display: inline-flex; border: 1px solid var(--linha2); border-radius: 12px; overflow: hidden; }
+.exp .x-seg button { padding: 10px 14px; border: 0; background: #fff; color: var(--sub); font-weight: 700; cursor: pointer; }
+.exp .x-seg button[aria-pressed=true] { background: var(--azul-f); color: var(--azul-t); }

@@ -23,7 +23,7 @@ export default async function handler(req, res) {
     if (p && s.payment_status === "paid" && p.pagamento.estado !== "pago") {
       p.pagamento = { ...p.pagamento, estado: "pago", em: new Date().toISOString(), sessao: s.id };
       const cl = await Pd.carregarCliente(p.cliente, null);
-      await M.enviarRegisto(p, "cliente_confirmacao", p.contacto.email, M.vConfirmacao(p, Pd.base(req), cl));
+      if (p.contacto.email) await M.enviarRegisto(p, "cliente_confirmacao", p.contacto.email, M.vConfirmacao(p, Pd.base(req), cl));
       await Pd.guardar(p);
     }
   }

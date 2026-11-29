@@ -6,7 +6,7 @@ import Link from "next/link";
 import Casca, { useLang } from "../../components/exp/Casca";
 import VideoSlot from "../../components/exp/VideoSlot";
 import { t, dataLonga } from "../../lib/exp/textos";
-import { euro } from "../../lib/exp/calculo";
+import { euro, PRECOS } from "../../lib/exp/calculo";
 
 function ics(p, lang) {
   const d = p.data.replace(/-/g, "");
@@ -14,7 +14,7 @@ function ics(p, lang) {
   const linhas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mary Cleans//PT", "BEGIN:VEVENT", `UID:${p.nr}@marycleans`,
     `DTSTART;TZID=Europe/Lisbon:${d}T${h(p.inicio)}`, `DTEND;TZID=Europe/Lisbon:${d}T${h(p.fim)}`,
     `SUMMARY:${lang === "en" ? "Cleaning" : "Limpeza"} Mary Cleans · ${p.alojamento.nome || p.alojamento.morada}`,
-    `LOCATION:${p.alojamento.morada}, ${p.alojamento.concelho}`, `DESCRIPTION:${p.nr}`, "END:VEVENT", "END:VCALENDAR"];
+    `LOCATION:${p.alojamento.morada}, ${p.alojamento.bairro || p.alojamento.concelho}`, `DESCRIPTION:${p.nr}`, "END:VEVENT", "END:VCALENDAR"];
   return "data:text/calendar;charset=utf-8," + encodeURIComponent(linhas.join("\r\n"));
 }
 
@@ -25,6 +25,7 @@ export default function Obrigado() {
   const [p, setP] = useState(null);
   const [erro, setErro] = useState(false);
   const [cliente, setCliente] = useState(null);
+  const [copiado, setCopiado] = useState(false);
   useEffect(() => {
     if (!router.isReady) return;
     const { nr, t: tk } = router.query;
@@ -54,30 +55,41 @@ export default function Obrigado() {
                   <span className="x-chip a">{T.ob_conf} {conf}</span>
                 </div>
                 <p className="x-h2" style={{ marginTop: 14 }}>{dataLonga(p.data, lang)} · {p.inicio}–{p.fim}</p>
-                <p className="x-sub" style={{ marginTop: 6 }}>{p.alojamento.nome ? `${p.alojamento.nome} · ` : ""}{p.alojamento.morada}, {p.alojamento.concelho}</p>
+                <p className="x-sub" style={{ marginTop: 6 }}>{p.alojamento.nome ? `${p.alojamento.nome} · ` : ""}{p.alojamento.morada}{p.alojamento.bairro ? `, ${p.alojamento.bairro}` : ""}{p.alojamento.concelho && p.alojamento.concelho !== p.alojamento.bairro ? `, ${p.alojamento.concelho}` : ""}</p>
                 <p style={{ marginTop: 10, fontWeight: 800, fontSize: 22 }}>{euro(p.preco.total, lang)} <span className="x-fraco" style={{ fontWeight: 500 }}>· {p.pagamento.metodo === "online" ? T.pag_online : T.pag_depois}</span></p>
-                <p className="x-fraco" style={{ marginTop: 8 }}>{T.ob_mail} {p.contacto.email}.</p>
+                {p.contacto.email ? <p className="x-fraco" style={{ marginTop: 8 }}>{T.ob_mail} {p.contacto.email}.</p> : null}
               </div>
 
               <div className="x-card" style={{ marginTop: 16 }}>
                 <p className="x-h3">{T.ob_prox_t}</p>
                 <ol style={{ marginTop: 12, display: "grid", gap: 10 }}>
-                  {T.ob_prox.map((x, i) => (
+                  {(p.contacto.email ? T.ob_prox : T.ob_prox_tel).map((x, i) => (
                     <li key={x} style={{ display: "grid", gridTemplateColumns: "34px 1fr", gap: 10, alignItems: "start", color: "var(--sub)" }}>
                       <span className="x-chip" style={{ justifyContent: "center" }}>{i + 1}</span><span style={{ paddingTop: 4 }}>{x}</span>
                     </li>
                   ))}
                 </ol>
                 {!p.acesso.preenchido ? <p className="x-aviso" style={{ marginTop: 14 }}>{T.ac_acesso_d}</p> : null}
+                <p className="x-fraco" style={{ marginTop: 14 }}><span style={{ color: "var(--vermelho-t)" }}>✕</span> {T.nao_incluido_t}: {[...T.nao_incluido, ...(PRECOS.roupa.lavandaria.ativo ? [] : [T.nao_incluido_lav])].join(", ").toLowerCase()}.</p>
               </div>
 
+              {!p.contacto.email ? (
+                <div className="x-card" style={{ marginTop: 16, borderColor: "var(--azul)" }}>
+                  <p className="x-h3">{T.ob_sem_mail_t}</p>
+                  <p className="x-sub" style={{ marginTop: 6, fontSize: "1rem" }}>{T.ob_sem_mail_d}</p>
+                  <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+                    <input className="x-in" readOnly value={typeof window !== "undefined" ? window.location.origin + linkPedido : linkPedido} aria-label={T.ob_acomp} style={{ flex: "1 1 260px" }} onFocus={(e) => e.target.select()} />
+                    <button type="button" className="x-btn2" onClick={() => { try { navigator.clipboard.writeText(window.location.origin + linkPedido); setCopiado(true); } catch {} }}>{copiado ? T.ob_copiado : T.ob_copiar}</button>
+                  </div>
+                </div>
+              ) : null}
               <div style={{ display: "grid", gap: 10, marginTop: 16 }} className="grid-cols-1 sm:grid-cols-3">
                 <Link href={linkPedido} className="x-btn">{T.ob_acomp}</Link>
                 <a href={ics(p, lang)} download={`limpeza-${p.nr}.ics`} className="x-btn2">{T.ob_cal}</a>
                 {cliente ? <a href={cliente.replace(/^https?:\/\/[^/]+/, "")} className="x-btn2">{T.ob_area}</a> : null}
               </div>
             </div>
-            <VideoSlot qual="obrigado" lang={lang} titulo={T.ob_prox_t} breve={T.video_breve} passos={T.ob_prox.map((x) => x.split(".")[0])} />
+            <VideoSlot qual="obrigado" lang={lang} titulo={T.ob_prox_t} breve={T.video_breve} passos={(p.contacto.email ? T.ob_prox : T.ob_prox_tel).map((x) => x.split(".")[0])} />
           </div>
         ) : !erro ? <p className="x-fraco">…</p> : null}
       </section>
