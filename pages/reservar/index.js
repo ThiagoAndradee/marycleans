@@ -206,22 +206,34 @@ export default function Reservar() {
   return (
     <Casca titulo={lang === "en" ? "Book a short-let turnover clean · Mary Cleans" : "Marcar limpeza de alojamento local · Mary Cleans"} descricao={T.hero_sub}>
       {/* ---------- topo: a marcação logo à mão ---------- */}
-      <section className="x-wrap" style={{ paddingTop: 28, paddingBottom: 24 }}>
+      <section className="x-wrap x-topo" style={{ paddingBottom: 24 }}>
         {/* bloco do topo em largura toda; por baixo, formulário e foto + orçamento a começar na mesma linha */}
         <div>
             <p className="x-etq">{T.hero_etq}</p>
-            <h1 className="x-h1" style={{ marginTop: 14, fontSize: "clamp(2rem, 4.2vw, 3.4rem)", maxWidth: 1100 }}>{T.hero_t1}<br /><span className="x-grad">{T.hero_t2}</span></h1>
+            <h1 className="x-h1" style={{ marginTop: 16, fontSize: "clamp(2.2rem, 4.9vw, 4rem)", maxWidth: 1120 }}>{T.hero_t1}<br /><span className="x-grad">{T.hero_t2}</span></h1>
             <p className="x-fraco" style={{ marginTop: 10, fontWeight: 600 }}>📍 {T.hero_area}</p>
-            <p className="x-sub" style={{ marginTop: 16, maxWidth: 720 }}>{T.hero_sub}</p>
-            <p style={{ marginTop: 18 }}>
+            <div className="x-topo-linha">
+              <p className="x-sub" style={{ maxWidth: 720, margin: 0 }}>{T.hero_sub}</p>
+              {/* fundadora: foto de perfil do LinkedIn (escolhida 26/11) e o perfil dela */}
+              <a className="x-fundadora" href="https://www.linkedin.com/in/mary-andrade-5a9487452/" target="_blank" rel="noopener noreferrer" aria-label={T.fundadora_aria}>
+                <img src="/media/mary-andrade.jpg" alt="" width="48" height="48" />
+                <span className="x-fundadora-txt"><b>Mary Andrade</b><span>{T.fundadora}</span></span>
+                <svg className="x-fundadora-in" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#0a66c2" /><path fill="#fff" d="M6.9 9.4h2.6V18H6.9zM8.2 5.3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM11.1 9.4h2.5v1.2h.1c.4-.7 1.2-1.4 2.6-1.4 2.7 0 3.2 1.8 3.2 4.1V18h-2.6v-4.2c0-1 0-2.3-1.4-2.3s-1.6 1.1-1.6 2.2V18h-2.6z" /></svg>
+              </a>
+            </div>
+            <div style={{ marginTop: 20, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
               <span className="x-chip v" style={{ fontSize: 15, padding: "8px 14px" }}>
                 <span className="x-pulso" aria-hidden="true" />{T.prox_disp}: {proxTxt || "…"}
               </span>
-            </p>
+            </div>
+            <button type="button" className="x-cote" onClick={() => { const el = document.getElementById("cote"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => { const z = document.getElementById("f-zona"); if (z) z.focus({ preventScroll: true }); }, 450); }}>
+              <span>{T.cote}</span>
+              <svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 3 v34 M5 26 l12 13 12 -13" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
         </div>
         <div style={{ display: "grid", gap: 28, marginTop: 26 }} className="grid-cols-1 lg:grid-cols-[1.05fr_.95fr] lg:items-start">
           <div>
-            <div className="x-com-selo">
+            <div className="x-com-selo" id="cote" style={{ scrollMarginTop: 84 }}>
             {MOSTRAR_LEGADO ? <SeloLegado lang={lang} /> : null}
             <div className="x-card">
               <p className="x-h3">{T.modo_t}</p>
