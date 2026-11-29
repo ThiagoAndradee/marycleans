@@ -40,7 +40,10 @@ export default function HeroCMH() {
       <div className="secao grid gap-8 pt-10 sm:pt-14 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-8">
         <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-marca-800">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#f2994a]" aria-hidden="true" />
+          <svg className="h-4 w-4 text-marca-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5z" />
+            <path d="M19 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" opacity=".7" />
+          </svg>
           Limpeza de alojamento local
         </p>
         <h1 className="mt-5 max-w-5xl text-[2.6rem] font-extrabold leading-[0.98] tracking-[-0.045em] text-tinta-900 sm:text-6xl lg:text-[5.4rem]">
