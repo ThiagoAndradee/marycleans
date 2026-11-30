@@ -269,7 +269,7 @@ export default function Admin() {
                 ))}</tbody>
               </table>
             </div>
-            <p className="x-fraco" style={{ marginTop: 8 }}>Exemplos (1 sala, 1 cozinha, camas de casal): T0 30 €, T1 40 €, T2 50 €, T3 com 2 casas de banho 67,50 €, T4 com 2 casas de banho 77,50 €.</p>
+            <p className="x-fraco" style={{ marginTop: 8 }}>Exemplos (1 sala, 1 cozinha, camas de casal): T0 32,50 €, T1 40 €, T2 50 €, T3 com 2 casas de banho 67,50 €, T4 com 2 casas de banho 77,50 €.</p>
             <p className="x-h3" style={{ marginTop: 18 }}>A validar com a Mary</p>
             <ul style={{ marginTop: 8, display: "grid", gap: 6, color: "var(--sub)" }}>
               <li>• Minutos por sala, cozinha, quarto, casa de banho e cama (tabela acima)</li>
